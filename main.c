@@ -21,10 +21,12 @@ int main()
     int statut = EXIT_FAILURE;
     SDL_Event event;
     int continuer = 1;
-    SDL_Texture *texture_voiture = NULL;
+
+    IMG_Init(IMG_INIT_PNG);
 
     //Paramètre de déplacement du véhicule pour un exemple
     Vehicule v = voiture_creer(VOITURE_05, HAUT, 5, 9, 500);
+    Vehicule v1 = voiture_creer(VOITURE_01, HAUT, 4, 9, 500);
 
 
     //Ininialisation de la SDL
@@ -32,9 +34,6 @@ int main()
         fprintf(stderr, "Erreur SDL_Init : %s", SDL_GetError());
         goto Quit;
     }
-
-
-    IMG_Init(IMG_INIT_PNG);
 
 
     //Création de la fenêtre principale
@@ -52,15 +51,11 @@ int main()
         fprintf(stderr, "Erreur SDL_CreateRenderer : %s", SDL_GetError());
         goto Quit;
     }
-
-    texture_voiture = IMG_LoadTexture(renderer, "véhicule/voiture_02_rouge_haut.png");
     
-    if(texture_voiture == NULL)
-    {
-        fprintf(stderr, "Erreur texture : %s\n", IMG_GetError());
-        goto Quit;
-    }
-
+    //Chargement des textures de la voitures
+    if(!charger_textures(renderer)){
+    goto Quit;}
+    
 
     /*===================================================================================================================*/
     /*                                      Boucle principale de la simulation                                           */
@@ -73,11 +68,16 @@ int main()
             }
         }
 
+        
         deplacer_voiture(&v);
+
+        deplacer_voiture(&v1);
 
         dessiner_terrain(renderer);   // redessine à chaque image
 
-        affiche_voiture(renderer, texture_voiture, &v);
+        affiche_voiture(renderer, &v);
+
+        affiche_voiture(renderer, &v1);
 
         SDL_RenderPresent(renderer);  // affiche le résultat
 
@@ -88,12 +88,12 @@ int main()
 
     //Vérification en cas d'échec de l'initialisation de la SDL
     Quit:
+    liberer_textures();
+
     if(renderer != NULL){
         SDL_DestroyRenderer(renderer);
     }
-    if(texture_voiture != NULL){
-        SDL_DestroyTexture(texture_voiture);
-    }
+    
     if(window != NULL){
         SDL_DestroyWindow(window);
     }

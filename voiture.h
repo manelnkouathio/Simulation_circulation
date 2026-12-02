@@ -5,6 +5,7 @@
 
 #define N 10
 #define CELL_SIZE 80
+#define NB_TYPES 16
 
 /*===================================================================================================================*/
 /*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */
@@ -48,6 +49,10 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
 
 void deplacer_voiture(Vehicule *v);
 
-void affiche_voiture(SDL_Renderer *renderer, SDL_Texture *texture_voiture, Vehicule *v );
+void liberer_textures(void);
+
+int charger_textures(SDL_Renderer *renderer);
+
+void affiche_voiture(SDL_Renderer *renderer, Vehicule *v );
 
 #endif
