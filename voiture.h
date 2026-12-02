@@ -6,8 +6,48 @@
 #define N 10
 #define CELL_SIZE 80
 
-void deplacer_voiture( int *ligne , Uint32 delai , Uint32 *dernier_deplacement);
+/*===================================================================================================================*/
+/*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */
+/*===================================================================================================================*/
 
-void affiche_voiture(SDL_Renderer *renderer, SDL_Texture *texture_voiture, int colonne , int ligne );
+typedef enum {HAUT, DROITE, BAS, GAUCHE} Direction;
+
+typedef enum {
+    VOITURE_01, VOITURE_02, VOITURE_03, VOITURE_04,
+    VOITURE_05, VOITURE_06, VOITURE_07, VOITURE_08,
+    VOITURE_09, VOITURE_10, VOITURE_11, VOITURE_12,
+    VOITURE_13, VOITURE_14, VOITURE_15, VOITURE_16
+} TypeVehicule;
+
+typedef enum {ROULE, ARRET } Etat;
+
+
+/*===================================================================================================================*/
+/*                                 DEFINITION DE LA STRUCTURE D'UNE VOITURE                                          */
+/*===================================================================================================================*/
+
+typedef struct {
+    int          actif;      /* 1 = présent dans la simulation */
+    int          colonne;
+    int          ligne;
+    Uint32       delai;
+    Uint32       dernier_deplacement;
+    TypeVehicule type;       /* choisit le type du vehicule */
+    Direction    direction;  /* choisit l'orientation de l'image et le sens du déplacement */
+    float        x, y;       /* position en pixels (coin haut-gauche du sprite) */
+    float        vitesse;    /* pixels par image */
+    Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
+} Vehicule;
+
+
+/*===================================================================================================================*/
+/*                                         APPEL DES FONCTIONS CONSTRUITES                                           */
+/*===================================================================================================================*/
+
+Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne, Uint32 delai);
+
+void deplacer_voiture(Vehicule *v);
+
+void affiche_voiture(SDL_Renderer *renderer, SDL_Texture *texture_voiture, Vehicule *v );
 
 #endif

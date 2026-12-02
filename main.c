@@ -24,10 +24,7 @@ int main()
     SDL_Texture *texture_voiture = NULL;
 
     //Paramètre de déplacement du véhicule pour un exemple
-    int colonne = 5;
-    int ligne = 9;
-    Uint32 delai = 500;
-    Uint32 dernier_deplacement = 0;
+    Vehicule v = voiture_creer(VOITURE_05, HAUT, 5, 9, 500);
 
 
     //Ininialisation de la SDL
@@ -56,7 +53,8 @@ int main()
         goto Quit;
     }
 
-    texture_voiture = IMG_LoadTexture(renderer, "véhicule/voiture_01_rouge_haut.png");
+    texture_voiture = IMG_LoadTexture(renderer, "véhicule/voiture_02_rouge_haut.png");
+    
     if(texture_voiture == NULL)
     {
         fprintf(stderr, "Erreur texture : %s\n", IMG_GetError());
@@ -64,8 +62,6 @@ int main()
     }
 
 
-    //Valeur de paramètre du temps
-    dernier_deplacement = SDL_GetTicks();
     /*===================================================================================================================*/
     /*                                      Boucle principale de la simulation                                           */
     /*===================================================================================================================*/
@@ -77,11 +73,11 @@ int main()
             }
         }
 
-        deplacer_voiture(&ligne , delai , &dernier_deplacement);
+        deplacer_voiture(&v);
 
         dessiner_terrain(renderer);   // redessine à chaque image
 
-        affiche_voiture(renderer, texture_voiture, colonne , ligne );
+        affiche_voiture(renderer, texture_voiture, &v);
 
         SDL_RenderPresent(renderer);  // affiche le résultat
 

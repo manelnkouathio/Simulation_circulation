@@ -7,56 +7,41 @@
 
 
 /*===================================================================================================================*/
-/*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */
+/*                                    FONCTION DE CREATION DE LA VOITURE                                             */
 /*===================================================================================================================*/
 
+Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne, Uint32 delai)
+{
+    Vehicule v;
+    v.actif = 1;
+    v.type = type;
+    v.direction = dir;
+    v.colonne = colonne;
+    v.ligne = ligne;
+    v.delai = delai;
+    v.dernier_deplacement = SDL_GetTicks();
+    v.etat = ROULE;
+    return v;
 
-//Définition des variables des voitures
-typedef enum {HAUT, DROITE, BAS, GAUCHE} Direction;
-
-typedef enum {
-    VOITURE_01, VOITURE_02, VOITURE_03, VOITURE_04,
-    VOITURE_05, VOITURE_06, VOITURE_07, VOITURE_08,
-    VOITURE_09, VOITURE_10, VOITURE_11, VOITURE_12,
-    VOITURE_13, VOITURE_14, VOITURE_15, VOITURE_16
-} TypeVehicule;
-
-typedef enum {ROULE, ARRET } Etat;
-
-//Définition de la structure de l'objet Voiture
-
-/*===================================================================================================================*/
-/*                                 DEFINITION DE LA STRUCTURE D'UNE VOITURE                                          */
-/*===================================================================================================================*/
-
-
-typedef struct {
-    int          actif;      /* 1 = présent dans la simulation */
-    TypeVehicule type;       /* choisit le type du vehicule */
-    Direction    direction;  /* choisit l'orientation de l'image et le sens du déplacement */
-    float        x, y;       /* position en pixels (coin haut-gauche du sprite) */
-    float        vitesse;    /* pixels par image */
-    Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
-} Vehicule;
-
+    
+}
 
 /*===================================================================================================================*/
 /*                                 FONCTION DE DEPLACEMENT DE LA VOITURE                                             */
 /*===================================================================================================================*/
 
-void deplacer_voiture(int *ligne , Uint32 delai , Uint32 *dernier_deplacement)
+void deplacer_voiture(Vehicule *v)
 {
     Uint32 maintenant = SDL_GetTicks();
 
-        if (maintenant - *dernier_deplacement >= delai){
-            *ligne = *ligne - 1;
-            *dernier_deplacement = maintenant;
+        if (maintenant - (*v).dernier_deplacement >= (*v).delai){
+            (*v).ligne = (*v).ligne - 1;
+            (*v).dernier_deplacement = maintenant;
 
-            if(*ligne < -1){
-                *ligne = 10;
+            if((*v).ligne < -1){
+                (*v).ligne = 10;
             }
         }
-    
     
 }
 
@@ -64,9 +49,9 @@ void deplacer_voiture(int *ligne , Uint32 delai , Uint32 *dernier_deplacement)
 /*                                      FONCTION D'AFFICHAGE D'UNE VOITURE                                           */
 /*===================================================================================================================*/
 
-void affiche_voiture(SDL_Renderer *renderer, SDL_Texture *texture_voiture, int colonne , int ligne )
+void affiche_voiture(SDL_Renderer *renderer, SDL_Texture *texture_voiture, Vehicule *v)
 {
-    SDL_Rect dest = { colonne * CELL_SIZE, ligne * CELL_SIZE, CELL_SIZE, CELL_SIZE};
+    SDL_Rect dest = { (*v).colonne * CELL_SIZE, (*v).ligne * CELL_SIZE, CELL_SIZE, CELL_SIZE};
     SDL_RenderCopy(renderer, texture_voiture, NULL, &dest);
 
 }
