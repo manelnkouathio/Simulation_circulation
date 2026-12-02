@@ -10,6 +10,7 @@
                 "-g",
                 "${workspaceFolder}/main.c",
                 "${workspaceFolder}/interface.c",
+                "${workspaceFolder}/voiture.c",
                 "-o",
                 "${workspaceFolder}/main",
                 "-I/usr/include/SDL2",

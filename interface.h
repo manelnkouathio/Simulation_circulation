@@ -5,6 +5,10 @@
 #include<math.h>
 
 
+#define N 10
+#define CELL_SIZE 80
+
+
 //Fonction de dessin du terrain
 void dessiner_terrain(SDL_Renderer *renderer);
 

@@ -14,9 +14,6 @@
 #include<math.h>
 #include "interface.h"
 
-#define N 10
-#define CELL_SIZE 80
-
 //Fonction de création du cercle principale
 void fill_circle(SDL_Renderer *renderer, int cx, int cy, int radius) {
     for (int dy = -radius; dy <= radius; dy++) {
@@ -118,9 +115,6 @@ void dessiner_terrain(SDL_Renderer *renderer){
         SDL_RenderFillRect(renderer, &passage);
 
     }
-
-    //Affichage du rendue
-    SDL_RenderPresent(renderer);
 
 }
 
