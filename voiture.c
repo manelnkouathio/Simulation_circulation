@@ -95,16 +95,186 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
 
 void deplacer_voiture(Vehicule *v)
 {
-    
+    switch ((*v).type)
+    {
+    /*=============================== ENTREE SUD ===============================*/
+    case VOITURE_01:    // à droite : vers l'est
+        if((*v).ligne > 5){
+            (*v).direction = HAUT;
             (*v).ligne = (*v).ligne - 1;
+        }
+        else{
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        break;
 
-            if((*v).ligne < -1){
-                (*v).ligne = 10;
-            }
-        
-    
+    case VOITURE_02:    // tout droit : vers le nord
+        (*v).direction = HAUT;
+        (*v).ligne = (*v).ligne - 1;
+        break;
+
+    case VOITURE_03:    // à gauche : vers l'ouest
+        if((*v).ligne > 4){
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        else{
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        break;
+
+    case VOITURE_04:    // demi-tour : vers le sud
+        if((*v).colonne == 5 && (*v).ligne > 4){
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        else if((*v).colonne == 5){
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        else{
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        break;
+
+    /*=============================== ENTREE OUEST =============================*/
+    case VOITURE_05:    // à droite : vers le sud
+        if((*v).colonne < 4){
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        else{
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        break;
+
+    case VOITURE_06:    // tout droit : vers l'est
+        (*v).direction = DROITE;
+        (*v).colonne = (*v).colonne + 1;
+        break;
+
+    case VOITURE_07:    // à gauche : vers le nord
+        if((*v).colonne < 5){
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        else{
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        break;
+
+    case VOITURE_08:    // demi-tour : vers l'ouest
+        if((*v).ligne == 5 && (*v).colonne < 5){
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        else if((*v).ligne == 5){
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        else{
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        break;
+
+    /*=============================== ENTREE NORD ==============================*/
+    case VOITURE_09:    // à droite : vers l'ouest
+        if((*v).ligne < 4){
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        else{
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        break;
+
+    case VOITURE_10:    // tout droit : vers le sud
+        (*v).direction = BAS;
+        (*v).ligne = (*v).ligne + 1;
+        break;
+
+    case VOITURE_11:    // à gauche : vers l'est
+        if((*v).ligne < 5){
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        else{
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        break;
+
+    case VOITURE_12:    // demi-tour : vers le nord
+        if((*v).colonne == 4 && (*v).ligne < 5){
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        else if((*v).colonne == 4){
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        else{
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        break;
+
+    /*=============================== ENTREE EST ===============================*/
+    case VOITURE_13:    // à droite : vers le nord
+        if((*v).colonne > 5){
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        else{
+            (*v).direction = HAUT;
+            (*v).ligne = (*v).ligne - 1;
+        }
+        break;
+
+    case VOITURE_14:    // tout droit : vers l'ouest
+        (*v).direction = GAUCHE;
+        (*v).colonne = (*v).colonne - 1;
+        break;
+
+    case VOITURE_15:    // à gauche : vers le sud
+        if((*v).colonne > 4){
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        else{
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        break;
+
+    case VOITURE_16:    // demi-tour : vers l'est
+        if((*v).ligne == 4 && (*v).colonne > 4){
+            (*v).direction = GAUCHE;
+            (*v).colonne = (*v).colonne - 1;
+        }
+        else if((*v).ligne == 4){
+            (*v).direction = BAS;
+            (*v).ligne = (*v).ligne + 1;
+        }
+        else{
+            (*v).direction = DROITE;
+            (*v).colonne = (*v).colonne + 1;
+        }
+        break;
+    }
+
+    /* sortie de la grille */
+    if((*v).ligne < 0 || (*v).ligne >= N || (*v).colonne < 0 || (*v).colonne >= N){
+        (*v).actif = 0;
+    }
 }
-
 /*===================================================================================================================*/
 /*                                      FONCTION D'AFFICHAGE D'UNE VOITURE                                           */
 /*===================================================================================================================*/

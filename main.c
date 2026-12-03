@@ -7,7 +7,22 @@
 #include "interface.h"
 #include "voiture.h"
 #define MAX_VEHICULES 20
-#define DUREE_TICKS 500
+#define DUREE_TICKS 300
+
+/*===================================================================================================================*/
+/*                              FONCTION D'AJOUT DES VOITURES DANS LA SIMULATION                                     */
+/*===================================================================================================================*/
+
+
+void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colonne, int ligne)
+{
+    for (int i = 0; i < MAX_VEHICULES; i++) {
+                    if (!tab[i].actif) {
+                        tab[i] = voiture_creer(type, dir, colonne, ligne, DUREE_TICKS);
+                        break;
+                    }  
+                }  
+}
 
 int main()
 {
@@ -30,7 +45,7 @@ int main()
 
     //Paramètre de création des voitures pour les tests
     Vehicules[0] = voiture_creer(VOITURE_08, HAUT, 5, 9, 500);
-    Vehicules[1] = voiture_creer(VOITURE_01, HAUT, 4, 9, 500);
+
 
     //Creation du tick de déplacement
     Uint32 dernier_tick = SDL_GetTicks();
@@ -75,17 +90,14 @@ int main()
             //Button pour creer des voitures
             if (event.type == SDL_KEYDOWN && event.key.repeat == 0
                 && event.key.keysym.sym == SDLK_SPACE) {
+                 
+                    /*ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
+                    ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);*/
+                    ajouter_voiture(Vehicules, VOITURE_15, GAUCHE, 9, 4);
 
-                for (int i = 0; i < MAX_VEHICULES; i++) {
-                    if (!Vehicules[i].actif) {
-                        Vehicules[i] = voiture_creer(VOITURE_02, HAUT, 5, 9, 500);
-                        Vehicules[i].actif = 1;
-                        break;
-                    }
-                }   
-            }       
+            }     
+               
         }          
-
 
     //Fonction de déplacement de la machine
     if(SDL_GetTicks() - dernier_tick >= DUREE_TICKS) {
