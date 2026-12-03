@@ -1,3 +1,7 @@
+/* OBJET VOITURE CREer
+
+*/
+
 #include<stdio.h>
 #include<stdlib.h>
 
@@ -55,7 +59,6 @@ int charger_textures(SDL_Renderer *renderer)
 /*                                    FONCTION DE LIBERATION DE TEXTURES                                             */
 /*===================================================================================================================*/
 
-
 void liberer_textures(void)
 {
     for(int t = 0; t < NB_TYPES; t++){
@@ -66,7 +69,6 @@ void liberer_textures(void)
         }
     }
 }
-
 
 /*===================================================================================================================*/
 /*                                    FONCTION DE CREATION DE LA VOITURE                                             */
@@ -85,7 +87,6 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
     v.etat = ROULE;
     return v;
 
-    
 }
 
 /*===================================================================================================================*/
@@ -94,16 +95,13 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
 
 void deplacer_voiture(Vehicule *v)
 {
-    Uint32 maintenant = SDL_GetTicks();
     
-        if (maintenant - (*v).dernier_deplacement >= (*v).delai){
             (*v).ligne = (*v).ligne - 1;
-            (*v).dernier_deplacement = maintenant;
 
             if((*v).ligne < -1){
                 (*v).ligne = 10;
             }
-        }
+        
     
 }
 

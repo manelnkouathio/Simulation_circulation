@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
-
-
 #include<SDL2/SDL.h>
 #include<math.h>
 #include <SDL2/SDL_image.h>
 
 #include "interface.h"
 #include "voiture.h"
+#define MAX_VEHICULES 20
+#define DUREE_TICKS 500
 
 int main()
 {
@@ -22,12 +22,18 @@ int main()
     SDL_Event event;
     int continuer = 1;
 
+    //Creation de l'objet voiture
+    Vehicule Vehicules[MAX_VEHICULES] = {0};
+
+    //Initialisation de la voiture
     IMG_Init(IMG_INIT_PNG);
 
-    //Paramètre de déplacement du véhicule pour un exemple
-    Vehicule v = voiture_creer(VOITURE_05, HAUT, 5, 9, 500);
-    Vehicule v1 = voiture_creer(VOITURE_01, HAUT, 4, 9, 500);
+    //Paramètre de création des voitures pour les tests
+    Vehicules[0] = voiture_creer(VOITURE_08, HAUT, 5, 9, 500);
+    Vehicules[1] = voiture_creer(VOITURE_01, HAUT, 4, 9, 500);
 
+    //Creation du tick de déplacement
+    Uint32 dernier_tick = SDL_GetTicks();
 
     //Ininialisation de la SDL
     if(SDL_Init(SDL_INIT_VIDEO) != 0){
@@ -46,7 +52,6 @@ int main()
 
     //creation du renderer de la simulation
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-
     if(NULL == renderer){
         fprintf(stderr, "Erreur SDL_CreateRenderer : %s", SDL_GetError());
         goto Quit;
@@ -61,23 +66,45 @@ int main()
     /*                                      Boucle principale de la simulation                                           */
     /*===================================================================================================================*/
 
-      while(continuer){
-        while(SDL_PollEvent(&event)){
-            if(event.type == SDL_QUIT){
+          while (continuer) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
                 continuer = 0;
             }
+
+            //Button pour creer des voitures
+            if (event.type == SDL_KEYDOWN && event.key.repeat == 0
+                && event.key.keysym.sym == SDLK_SPACE) {
+
+                for (int i = 0; i < MAX_VEHICULES; i++) {
+                    if (!Vehicules[i].actif) {
+                        Vehicules[i] = voiture_creer(VOITURE_02, HAUT, 5, 9, 500);
+                        Vehicules[i].actif = 1;
+                        break;
+                    }
+                }   
+            }       
+        }          
+
+
+    //Fonction de déplacement de la machine
+    if(SDL_GetTicks() - dernier_tick >= DUREE_TICKS) {
+        dernier_tick += DUREE_TICKS;
+
+        for (int i = 0; i < MAX_VEHICULES; i++) {
+            if (Vehicules[i].actif) {
+                deplacer_voiture(&Vehicules[i]);
+            }
         }
-
-        
-        deplacer_voiture(&v);
-
-        deplacer_voiture(&v1);
+    }
 
         dessiner_terrain(renderer);   // redessine à chaque image
-
-        affiche_voiture(renderer, &v);
-
-        affiche_voiture(renderer, &v1);
+        
+        for (int i = 0; i < MAX_VEHICULES; i++) {
+        if (Vehicules[i].actif) {
+        affiche_voiture(renderer, &Vehicules[i]);
+        }
+        }
 
         SDL_RenderPresent(renderer);  // affiche le résultat
 
@@ -102,5 +129,3 @@ int main()
     return statut;
 
 }
-
-
