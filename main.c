@@ -7,7 +7,7 @@
 #include "interface.h"
 #include "voiture.h"
 #define MAX_VEHICULES 20
-#define DUREE_TICKS 300
+#define DUREE_TICKS 500
 
 /*===================================================================================================================*/
 /*                              FONCTION D'AJOUT DES VOITURES DANS LA SIMULATION                                     */
@@ -88,13 +88,67 @@ int main()
             }
 
             //Button pour creer des voitures
-            if (event.type == SDL_KEYDOWN && event.key.repeat == 0
-                && event.key.keysym.sym == SDLK_SPACE) {
-                 
-                    /*ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
-                    ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);*/
+            if (event.type == SDL_KEYDOWN && event.key.repeat == 0)
+            {
+                if(event.key.keysym.sym == SDLK_a){
+                    ajouter_voiture(Vehicules, VOITURE_13, GAUCHE, 9, 4);
+                }
+                if(event.key.keysym.sym == SDLK_z){
+                    ajouter_voiture(Vehicules, VOITURE_14, GAUCHE, 9, 4);
+                }
+                if(event.key.keysym.sym == SDLK_e){
                     ajouter_voiture(Vehicules, VOITURE_15, GAUCHE, 9, 4);
+                }
+                if(event.key.keysym.sym == SDLK_r){
+                    ajouter_voiture(Vehicules, VOITURE_16, GAUCHE, 9, 4);
+                }
+                if(event.key.keysym.sym == SDLK_t){
+                    ajouter_voiture(Vehicules, VOITURE_05, DROITE, 0, 5);
+                }
+                if(event.key.keysym.sym == SDLK_y){
+                    ajouter_voiture(Vehicules, VOITURE_06, DROITE, 0, 5);
+                }
+                if(event.key.keysym.sym == SDLK_u){
 
+                    ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);
+                }
+                if(event.key.keysym.sym == SDLK_i){
+
+                    ajouter_voiture(Vehicules, VOITURE_07, DROITE, 0, 5);
+                }
+                if(event.key.keysym.sym == SDLK_o){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_01, HAUT, 5, 9);
+                }
+                if(event.key.keysym.sym == SDLK_p){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_02, HAUT, 5, 9);
+                }
+                if(event.key.keysym.sym == SDLK_q){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_03, HAUT, 5, 9);
+                }
+                if(event.key.keysym.sym == SDLK_s){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
+                }
+                 if(event.key.keysym.sym == SDLK_d){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_09, BAS, 4, 0);
+                }
+                if(event.key.keysym.sym == SDLK_f){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_10, BAS, 4, 0);
+                }
+                if(event.key.keysym.sym == SDLK_g){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_11, BAS, 4, 0);
+                }
+                if(event.key.keysym.sym == SDLK_h){
+                 
+                    ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
+                }
+            
             }     
                
         }          
