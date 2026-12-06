@@ -91,8 +91,11 @@ int main()
     if(!charger_textures(renderer)){
     goto Quit;}
 
+    //Initialisation du menu
     menu_init();
     
+    //Initialisation de la vitesse
+    int vitesse = 6;
 
     /*===================================================================================================================*/
     /*                                      Boucle principale de la simulation                                           */
@@ -173,14 +176,17 @@ int main()
                 int r = menu_clic(event.button.x, event.button.y);
                 if (r == 1) etat_global = ROULE;
                 if (r == 0) etat_global = ARRET;
+                if (r == 2 && vitesse>1) vitesse--;
+                if (r == 3 && vitesse < 10) vitesse++; 
             }
                
         }          
 
+        Uint32 duree = 1100 - vitesse * 100;
     //Fonction de déplacement de la machine
     if(etat_global == ROULE){
-        if(SDL_GetTicks() - dernier_tick >= DUREE_TICKS) {
-            dernier_tick += DUREE_TICKS;
+        if(SDL_GetTicks() - dernier_tick >= duree) {
+            dernier_tick = SDL_GetTicks();
 
             for (int i = 0; i < MAX_VEHICULES; i++) {
                 if (Vehicules[i].actif) {
@@ -202,10 +208,9 @@ int main()
         }
         }
 
-        menu_afficher(renderer);
+        menu_afficher(renderer, vitesse);
         SDL_RenderPresent(renderer);  // affiche le résultat
 
-        
     }
 
     statut = EXIT_SUCCESS;  

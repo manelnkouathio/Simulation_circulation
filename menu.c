@@ -18,6 +18,12 @@ static TTF_Font *police_bouton = NULL;
 static SDL_Rect btn_play = {840, 150, 150, 60};
 static SDL_Rect btn_stop = {1010, 150, 150, 60};
 
+//Creation des bouttons d'ajout de vitesse et de retranchement
+
+static SDL_Rect btn_moins = {840, 280, 60, 60};
+static SDL_Rect zone_vitesse = {910, 280, 180, 60};
+static SDL_Rect btn_plus = {1100, 280, 60, 60};
+
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
 /*===================================================================================================================*/
@@ -91,6 +97,8 @@ int menu_clic(int x, int y)
     SDL_Point p = {x, y};
     if (SDL_PointInRect(&p, &btn_play)) return 1;
     if (SDL_PointInRect(&p, &btn_stop)) return 0;
+    if (SDL_PointInRect(&p, &btn_moins)) return 2;
+    if (SDL_PointInRect(&p, &btn_plus)) return 3;
     return -1;
 }
 
@@ -98,7 +106,7 @@ int menu_clic(int x, int y)
 /*                                        AFFICHAGE DU MENU D'ECHANGE                                                */
 /*===================================================================================================================*/
 
-void menu_afficher(SDL_Renderer *renderer)
+void menu_afficher(SDL_Renderer *renderer, int vitesse)
 {
     //panneau de configuration
     SDL_Rect panneau = { MENU_X, 0, MENU_L, MENU_H };
@@ -119,9 +127,20 @@ void menu_afficher(SDL_Renderer *renderer)
     SDL_DestroyTexture(tex);
     SDL_FreeSurface(surf);
 
-    //Creation des bouttons
+    //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
     SDL_Color rouge = {192, 57, 43, 255};
     dessiner_bouton(renderer, &btn_play, "PLAY", vert);
     dessiner_bouton(renderer, &btn_stop, "STOP", rouge);
+
+    //creation des boutton de vitesse
+    SDL_Color gris = {52, 73, 94, 255};
+    SDL_Color bleu = {41, 128, 185, 255};
+    char texte[32];
+    snprintf(texte, sizeof(texte), "Vitesse : %d", vitesse);
+
+    dessiner_bouton(renderer, &btn_moins, "-", bleu);
+    dessiner_bouton(renderer, &zone_vitesse, texte, gris);
+    dessiner_bouton(renderer, &btn_plus, "+", bleu);
+
 }
