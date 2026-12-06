@@ -6,13 +6,24 @@
 
 #include "interface.h"
 #include "voiture.h"
+#include "menu.h"
 #define MAX_VEHICULES 20
-#define DUREE_TICKS 500
+#define DUREE_TICKS 300
+
+/*===================================================================================================================*/
+/*                                         FONCTION DE DEFINITION DES ETATS           ,                              */
+/*===================================================================================================================*/
+
+void definir_etat(Vehicule tab[], Etat etat)
+{
+    for (int i = 0; i < MAX_VEHICULES; i++) {
+        if (tab[i].actif) tab[i].etat = etat;
+    }
+}
 
 /*===================================================================================================================*/
 /*                              FONCTION D'AJOUT DES VOITURES DANS LA SIMULATION                                     */
 /*===================================================================================================================*/
-
 
 void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colonne, int ligne)
 {
@@ -42,6 +53,10 @@ int main()
 
     //Initialisation de la voiture
     IMG_Init(IMG_INIT_PNG);
+
+    //Définition des états globales
+    Etat etat_global = ARRET; 
+    definir_etat(Vehicules, etat_global);
 
     //Paramètre de création des voitures pour les tests
     Vehicules[0] = voiture_creer(VOITURE_08, HAUT, 5, 9, 500);
@@ -75,6 +90,8 @@ int main()
     //Chargement des textures de la voitures
     if(!charger_textures(renderer)){
     goto Quit;}
+
+    menu_init();
     
 
     /*===================================================================================================================*/
@@ -149,29 +166,43 @@ int main()
                     ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
                 }
             
-            }     
+            }  
+            
+            //fonction de creation du boutton
+            if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+                int r = menu_clic(event.button.x, event.button.y);
+                if (r == 1) etat_global = ROULE;
+                if (r == 0) etat_global = ARRET;
+            }
                
         }          
 
     //Fonction de déplacement de la machine
-    if(SDL_GetTicks() - dernier_tick >= DUREE_TICKS) {
-        dernier_tick += DUREE_TICKS;
+    if(etat_global == ROULE){
+        if(SDL_GetTicks() - dernier_tick >= DUREE_TICKS) {
+            dernier_tick += DUREE_TICKS;
 
-        for (int i = 0; i < MAX_VEHICULES; i++) {
-            if (Vehicules[i].actif) {
-                deplacer_voiture(&Vehicules[i]);
+            for (int i = 0; i < MAX_VEHICULES; i++) {
+                if (Vehicules[i].actif) {
+                    deplacer_voiture(&Vehicules[i]);
+                }
             }
         }
     }
+    else {
+    dernier_tick = SDL_GetTicks();   /* évite que les voitures se précipitent à la reprise */
+    }
 
         dessiner_terrain(renderer);   // redessine à chaque image
-        
+
+        //Fonction d'affichage des voitures
         for (int i = 0; i < MAX_VEHICULES; i++) {
         if (Vehicules[i].actif) {
         affiche_voiture(renderer, &Vehicules[i]);
         }
         }
 
+        menu_afficher(renderer);
         SDL_RenderPresent(renderer);  // affiche le résultat
 
         
@@ -190,6 +221,7 @@ int main()
     if(window != NULL){
         SDL_DestroyWindow(window);
     }
+    menu_quitter();
     
     SDL_Quit();
     return statut;

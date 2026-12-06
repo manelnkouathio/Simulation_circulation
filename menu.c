@@ -1,0 +1,127 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include "menu.h"
+
+//Creation des constantes du menu
+#define MENU_X 800
+#define MENU_L 400
+#define MENU_H 800
+
+static TTF_Font *police_titre = NULL;
+static TTF_Font *police_bouton = NULL;
+
+//creation du rectangle pour le boutton play et stop
+
+static SDL_Rect btn_play = {840, 150, 150, 60};
+static SDL_Rect btn_stop = {1010, 150, 150, 60};
+
+/*===================================================================================================================*/
+/*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
+/*===================================================================================================================*/
+
+int menu_init(void)
+{
+
+    //initialisation
+    if (TTF_Init() != 0) {
+        fprintf(stderr, "Erreur TTF_Init : %s", TTF_GetError());
+        return 0;
+    }
+
+    //Ceation de la police d'ecriture
+    police_titre = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 48);
+    police_bouton  = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20);
+    if (police_titre == NULL)
+    {
+        fprintf(stderr, "Erreur police : %s\n", TTF_GetError());
+        return 0;
+    }
+    return 1;
+}
+
+/*===================================================================================================================*/
+/*                                           LIBERATION DE LA POLICE                                                 */
+/*===================================================================================================================*/
+
+void menu_quitter(void)
+{
+    if(police_titre != NULL) TTF_CloseFont(police_titre);
+    if(police_bouton != NULL) TTF_CloseFont(police_bouton);
+    TTF_Quit();
+}
+
+/*===================================================================================================================*/
+/*                                        FONCTION DE DESSIN DE BOUTON                                               */
+/*===================================================================================================================*/
+
+static void dessiner_bouton(SDL_Renderer *renderer, SDL_Rect *r, const char *txt, SDL_Color couleur)
+{
+
+    //Dessin des rectangles des bouttons
+    SDL_SetRenderDrawColor(renderer, couleur.r, couleur.g, couleur.b, 255);
+    SDL_RenderFillRect(renderer, r);
+
+    SDL_Color blanc = {255, 255, 255, 255};
+
+    //creation de la surface
+    SDL_Surface *s = TTF_RenderUTF8_Blended(police_bouton, txt, blanc);
+
+    if(s == NULL)
+    {
+        return;
+    }
+
+    //Creation de la texture et la surface
+    SDL_Texture *t = SDL_CreateTextureFromSurface(renderer, s);
+    SDL_Rect d = {(*r).x + ((*r).w - (*s).w) / 2, (*r).y + ((*r).h + (*s).h) / 2 - 15, (*s).w, (*s).h};
+    SDL_RenderCopy(renderer, t, NULL, &d);
+    SDL_DestroyTexture(t);
+    SDL_FreeSurface(s);
+}
+
+/*===================================================================================================================*/
+/*                                        FONCTION DE CLIC DU BOUTTON                                                */
+/*===================================================================================================================*/
+
+int menu_clic(int x, int y) 
+{
+    SDL_Point p = {x, y};
+    if (SDL_PointInRect(&p, &btn_play)) return 1;
+    if (SDL_PointInRect(&p, &btn_stop)) return 0;
+    return -1;
+}
+
+/*===================================================================================================================*/
+/*                                        AFFICHAGE DU MENU D'ECHANGE                                                */
+/*===================================================================================================================*/
+
+void menu_afficher(SDL_Renderer *renderer)
+{
+    //panneau de configuration
+    SDL_Rect panneau = { MENU_X, 0, MENU_L, MENU_H };
+    SDL_SetRenderDrawColor(renderer, 30, 41, 59, 255);
+    SDL_RenderFillRect(renderer, &panneau);
+
+    //creation de la couleur
+    SDL_Color blanc = {255, 255, 255, 255};
+    SDL_Surface *surf = TTF_RenderUTF8_Blended(police_titre, "SIMULATION", blanc);
+    if (surf == NULL) return;
+
+    //Creation de la texture d'affichage
+    SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
+    SDL_Rect dest = { MENU_X + (MENU_L - surf->w) / 2, 40, surf->w, surf->h };
+    SDL_RenderCopy(renderer, tex, NULL, &dest);
+
+    //LIberation de la texture
+    SDL_DestroyTexture(tex);
+    SDL_FreeSurface(surf);
+
+    //Creation des bouttons
+    SDL_Color vert = {39, 174, 96, 255};
+    SDL_Color rouge = {192, 57, 43, 255};
+    dessiner_bouton(renderer, &btn_play, "PLAY", vert);
+    dessiner_bouton(renderer, &btn_stop, "STOP", rouge);
+}
