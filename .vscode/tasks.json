@@ -10,6 +10,7 @@
                 "-g",
                 "${workspaceFolder}/main.c",
                 "${workspaceFolder}/interface.c",
+                "${workspaceFolder}/occupation.c",
                 "${workspaceFolder}/voiture.c",
                 "${workspaceFolder}/menu.c",
                 "-o",

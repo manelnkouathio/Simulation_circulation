@@ -1,5 +1,5 @@
-#ifndef MENU_H
-#define MENU_H
+#ifndef MENU_HEADER_H
+#define MENU_HEADER_H
 
 #include <SDL2/SDL_ttf.h>
 

@@ -7,6 +7,8 @@
 #include "interface.h"
 #include "voiture.h"
 #include "menu.h"
+#include "occupation.h"
+
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
 
@@ -27,9 +29,14 @@ void definir_etat(Vehicule tab[], Etat etat)
 
 void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colonne, int ligne)
 {
+    if (!occupation_case_libre(colonne, ligne)) 
+        return;
+
+
     for (int i = 0; i < MAX_VEHICULES; i++) {
                     if (!tab[i].actif) {
                         tab[i] = voiture_creer(type, dir, colonne, ligne, DUREE_TICKS);
+                        occupation_placer(colonne, ligne, i);
                         break;
                     }  
                 }  
@@ -71,6 +78,8 @@ int main()
         goto Quit;
     }
 
+    //initialisation des cases d'occupations
+    occupation_init();
 
     //Création de la fenêtre principale
     window = SDL_CreateWindow("Simulateur", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1200, 800, SDL_WINDOW_SHOWN);
@@ -190,7 +199,7 @@ int main()
 
             for (int i = 0; i < MAX_VEHICULES; i++) {
                 if (Vehicules[i].actif) {
-                    deplacer_voiture(&Vehicules[i]);
+                    tenter_deplacement(Vehicules, i);
                 }
             }
         }
