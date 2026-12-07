@@ -15,14 +15,20 @@ static TTF_Font *police_bouton = NULL;
 
 //creation du rectangle pour le boutton play et stop
 
-static SDL_Rect btn_play = {840, 150, 150, 60};
-static SDL_Rect btn_stop = {1010, 150, 150, 60};
+static SDL_Rect btn_play = {840, 125, 150, 60};
+static SDL_Rect btn_stop = {1010, 125, 150, 60};
+static SDL_Rect btn_replay = {925, 200, 150, 60};
 
 //Creation des bouttons d'ajout de vitesse et de retranchement
 
 static SDL_Rect btn_moins = {840, 280, 60, 60};
 static SDL_Rect zone_vitesse = {910, 280, 180, 60};
 static SDL_Rect btn_plus = {1100, 280, 60, 60};
+
+//creation du boutons de l'interblocage
+static SDL_Rect btn_interblocage_1 = {820, 430, 110, 60};
+static SDL_Rect btn_interblocage_2 = {950, 430, 110, 60};
+static SDL_Rect btn_interblocage_3 = {1080, 430, 110, 60};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -82,7 +88,7 @@ static void dessiner_bouton(SDL_Renderer *renderer, SDL_Rect *r, const char *txt
 
     //Creation de la texture et la surface
     SDL_Texture *t = SDL_CreateTextureFromSurface(renderer, s);
-    SDL_Rect d = {(*r).x + ((*r).w - (*s).w) / 2, (*r).y + ((*r).h + (*s).h) / 2 - 15, (*s).w, (*s).h};
+    SDL_Rect d = {(*r).x + ((*r).w - (*s).w) / 2, (*r).y + ((*r).h + (*s).h) / 2 - 20, (*s).w, (*s).h};
     SDL_RenderCopy(renderer, t, NULL, &d);
     SDL_DestroyTexture(t);
     SDL_FreeSurface(s);
@@ -97,8 +103,12 @@ int menu_clic(int x, int y)
     SDL_Point p = {x, y};
     if (SDL_PointInRect(&p, &btn_play)) return 1;
     if (SDL_PointInRect(&p, &btn_stop)) return 0;
+    if (SDL_PointInRect(&p, &btn_replay)) return -2;
     if (SDL_PointInRect(&p, &btn_moins)) return 2;
     if (SDL_PointInRect(&p, &btn_plus)) return 3;
+    if (SDL_PointInRect(&p, &btn_interblocage_1)) return INTERBLOCAGE_1;
+    if (SDL_PointInRect(&p, &btn_interblocage_2)) return INTERBLOCAGE_2;
+    if (SDL_PointInRect(&p, &btn_interblocage_3)) return INTERBLOCAGE_3;
     return -1;
 }
 
@@ -113,34 +123,53 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     SDL_SetRenderDrawColor(renderer, 30, 41, 59, 255);
     SDL_RenderFillRect(renderer, &panneau);
 
-    //creation de la couleur
+    //creation de la couleur blanc
     SDL_Color blanc = {255, 255, 255, 255};
+
+    //affichage du titre
     SDL_Surface *surf = TTF_RenderUTF8_Blended(police_titre, "SIMULATION", blanc);
     if (surf == NULL) return;
 
-    //Creation de la texture d'affichage
+    //affichage du titre l'interblocage
+    SDL_Surface *surf2 = TTF_RenderUTF8_Blended(police_titre, "INTERBLOCAGE", blanc);
+    if (surf == NULL) return;
+
+    //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
-    SDL_Rect dest = { MENU_X + (MENU_L - surf->w) / 2, 40, surf->w, surf->h };
+    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 40, (*surf).w, (*surf).h };
     SDL_RenderCopy(renderer, tex, NULL, &dest);
 
-    //LIberation de la texture
+    //Creation de la texture d'affichage pour l'interblocage
+    SDL_Texture *tex2 = SDL_CreateTextureFromSurface(renderer, surf2);
+    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 360, (*surf2).w, (*surf2).h };
+    SDL_RenderCopy(renderer, tex2, NULL, &dest2);
+
+    //LIberation des textures
     SDL_DestroyTexture(tex);
     SDL_FreeSurface(surf);
+    SDL_DestroyTexture(tex2);
+    SDL_FreeSurface(surf2);
 
     //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
     SDL_Color rouge = {192, 57, 43, 255};
+     SDL_Color jaune = {255, 234, 0, 255};
     dessiner_bouton(renderer, &btn_play, "PLAY", vert);
     dessiner_bouton(renderer, &btn_stop, "STOP", rouge);
+    dessiner_bouton(renderer, &btn_replay, "REPLAY", jaune);
 
     //creation des boutton de vitesse
     SDL_Color gris = {52, 73, 94, 255};
     SDL_Color bleu = {41, 128, 185, 255};
     char texte[32];
     snprintf(texte, sizeof(texte), "Vitesse : %d", vitesse);
-
     dessiner_bouton(renderer, &btn_moins, "-", bleu);
     dessiner_bouton(renderer, &zone_vitesse, texte, gris);
     dessiner_bouton(renderer, &btn_plus, "+", bleu);
+
+    //creation du boutton d'interblocage
+    dessiner_bouton(renderer, &btn_interblocage_1, "INTER 1", vert);
+    dessiner_bouton(renderer, &btn_interblocage_2, "INTER 2", rouge);
+    dessiner_bouton(renderer, &btn_interblocage_3, "INTER 3", jaune);
 
 }

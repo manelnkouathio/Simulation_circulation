@@ -3,6 +3,10 @@
 
 #include <SDL2/SDL_ttf.h>
 
+#define INTERBLOCAGE_1 4
+#define INTERBLOCAGE_2 5
+#define INTERBLOCAGE_3 6
+
 int menu_init(void);
 void menu_quitter(void);
 int menu_clic(int x, int y);

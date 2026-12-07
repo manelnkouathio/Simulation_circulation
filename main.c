@@ -42,6 +42,50 @@ void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colon
                 }  
 }
 
+/*===================================================================================================================*/
+/*                                         FONCTION DE DEFINITION DES ETATS           ,                              */
+/*===================================================================================================================*/
+
+void lancement_interblocage1(Vehicule Vehicules[])
+{
+    ajouter_voiture(Vehicules, VOITURE_02, HAUT, 5, 9);
+    ajouter_voiture(Vehicules, VOITURE_14, GAUCHE, 9, 4);
+    ajouter_voiture(Vehicules, VOITURE_10, BAS, 4, 0);
+    ajouter_voiture(Vehicules, VOITURE_06, DROITE, 0, 5);
+}
+
+void lancement_interblocage2(Vehicule Vehicules[])
+{
+    ajouter_voiture(Vehicules, VOITURE_03, HAUT, 5, 9);
+    ajouter_voiture(Vehicules, VOITURE_07, DROITE, 0, 5);
+    ajouter_voiture(Vehicules, VOITURE_11, BAS, 4, 0);
+    ajouter_voiture(Vehicules, VOITURE_15, GAUCHE, 9, 4);
+}
+
+void lancement_interblocage3(Vehicule Vehicules[])
+{
+   ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
+   ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
+   ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);
+   ajouter_voiture(Vehicules, VOITURE_16, GAUCHE, 9, 4);
+}
+
+/*===================================================================================================================*/
+/*                                                 FONCTION REPLAY                                                   */
+/*===================================================================================================================*/
+
+void reinitialiser_simulation(Vehicule tab[])
+{
+    for (int i = 0; i < MAX_VEHICULES; i++) {
+        tab[i].actif = 0;
+    }
+    occupation_init();
+}
+
+/*===================================================================================================================*/
+/*                                                   FONCTION MAIN                                                   */
+/*===================================================================================================================*/
+
 int main()
 {
     /*===================================================================================================================*/
@@ -64,10 +108,6 @@ int main()
     //Définition des états globales
     Etat etat_global = ARRET; 
     definir_etat(Vehicules, etat_global);
-
-    //Paramètre de création des voitures pour les tests
-    Vehicules[0] = voiture_creer(VOITURE_08, HAUT, 5, 9, 500);
-
 
     //Creation du tick de déplacement
     Uint32 dernier_tick = SDL_GetTicks();
@@ -165,7 +205,7 @@ int main()
                  
                     ajouter_voiture(Vehicules, VOITURE_09, BAS, 4, 0);
                 }
-                if(event.key.keysym.sym == SDLK_f){
+                if(event.key.keysym.sym == SDLK_f){etat_global = ARRET
                  
                     ajouter_voiture(Vehicules, VOITURE_10, BAS, 4, 0);
                 }
@@ -180,13 +220,21 @@ int main()
             
             }  
             
-            //fonction de creation du boutton
+            //fonction d'appel des boutons du menu
             if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
                 int r = menu_clic(event.button.x, event.button.y);
+                if (r == -2) 
+                {
+                    reinitialiser_simulation(Vehicules);
+                    etat_global = ARRET;
+                }
                 if (r == 1) etat_global = ROULE;
                 if (r == 0) etat_global = ARRET;
                 if (r == 2 && vitesse>1) vitesse--;
                 if (r == 3 && vitesse < 10) vitesse++; 
+                if (r == INTERBLOCAGE_1) lancement_interblocage1(Vehicules);
+                if (r == INTERBLOCAGE_2) lancement_interblocage2(Vehicules);
+                if (r == INTERBLOCAGE_3) lancement_interblocage3(Vehicules);
             }
                
         }          
