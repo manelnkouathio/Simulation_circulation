@@ -1,8 +1,8 @@
-/* Interface.h
+/* Interface.c
     Ce code permet la création de la fenêtre principale du projet en 2d avec les options suivants :
 
     - Creation de la fenêtre principale
-    - Creation du terrain (route, herbes, piéton)
+    - Creation du terrain (route, herbes...)
     - Affichage à l'écran
 */
 
@@ -72,7 +72,6 @@ void dessiner_terrain(SDL_Renderer *renderer){
     }
 
     //Creation du rond point
-
     SDL_SetRenderDrawColor(renderer, 149, 165, 166, 255);
     fill_circle(renderer, CELL_SIZE * 5, CELL_SIZE * 5, 25);
     SDL_SetRenderDrawColor(renderer, 46, 204, 113, 255);

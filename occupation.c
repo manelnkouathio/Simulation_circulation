@@ -1,9 +1,14 @@
+/*
+    occupation.c
+    Ce code permet la gestion de l'occupation des cases dans la simulation de circulation.
+    Il permet de vérifier si une case est libre ou occupée, d'occuper une case, de libérer une case et de déplacer les véhicules.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
-
 #include <SDL2/SDL.h>
-
 #include "occupation.h"
+#include "solution1_semaphore.h"
 
 static int occupation[N][N];
 
@@ -45,7 +50,7 @@ int occupation_case_libre(int colonne, int ligne)
 }
 
 /*===================================================================================================================*/
-/*                     FONCTION D'OCCUPATION DES CASES LIBRES PAR LA VOITURE D'INDICE I                              */
+/*                          FONCTION DE VERIFICATION DES CASES CRITIQUES OCCUPEE                                     */
 /*===================================================================================================================*/
 
 void occupation_placer(int colonne, int ligne, int indice)
@@ -84,12 +89,19 @@ int tenter_deplacement(Vehicule tab[], int i)
     //fonction de désactivation de la voiture si il sort de la grille
     if (!suivant.actif) {
         occupation_liberer((*v).colonne, (*v).ligne);
+        anneau_sortir(v, suivant.colonne, suivant.ligne);
         (*v).actif = 0;
         return 1;
     }
 
-    //vérificaiton de l'etat d'occupation de la prochaine case
+     //vérificaiton de l'etat d'occupation de la prochaine case
     if(!occupation_case_libre(suivant.colonne, suivant.ligne)) {
+        (*v).etat = ARRET;
+        return 0;
+    }
+
+    //SEMAPHORE N-1 : la voiture a-t-elle le droit d'entrer dans l'anneau ?
+    if(!anneau_entrer(v, suivant.colonne, suivant.ligne)) {
         (*v).etat = ARRET;
         return 0;
     }
@@ -98,6 +110,7 @@ int tenter_deplacement(Vehicule tab[], int i)
     occupation_liberer((*v).colonne, (*v).ligne);
     deplacer_voiture(v);
     occupation_placer((*v).colonne, (*v).ligne, i);
+    anneau_sortir(v, (*v).colonne, (*v).ligne);
     (*v).etat = ROULE;
     return 1;
 }

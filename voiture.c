@@ -1,4 +1,6 @@
-/* OBJET VOITURE CREer
+/* voiture.c
+    Ce code permet la création et le déplacement des voitures dans la simulation de circulation.
+    Creation des différentes textures des voitures et leur affichage à l'écran.
 
 */
 
@@ -85,6 +87,7 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
     v.delai = delai;
     v.dernier_deplacement = SDL_GetTicks();
     v.etat = ROULE;
+    v.jeton = 0;
     return v;
 
 }

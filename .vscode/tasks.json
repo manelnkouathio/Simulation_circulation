@@ -13,6 +13,7 @@
                 "${workspaceFolder}/occupation.c",
                 "${workspaceFolder}/voiture.c",
                 "${workspaceFolder}/menu.c",
+                "${workspaceFolder}/solution1_semaphore.c",
                 "-o",
                 "${workspaceFolder}/main",
                 "-I/usr/include/SDL2",

@@ -1,11 +1,15 @@
 #ifndef MENU_HEADER_H
 #define MENU_HEADER_H
 
+
 #include <SDL2/SDL_ttf.h>
 
 #define INTERBLOCAGE_1 4
 #define INTERBLOCAGE_2 5
 #define INTERBLOCAGE_3 6
+#define ACTIVER_SOLUTION_1 15
+#define DESACTIVER_SOLUTION_1 16
+
 
 int menu_init(void);
 void menu_quitter(void);

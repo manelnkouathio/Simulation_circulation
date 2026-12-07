@@ -38,6 +38,7 @@ typedef struct {
     float        x, y;       /* position en pixels (coin haut-gauche du sprite) */
     float        vitesse;    /* pixels par image */
     Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
+    int          jeton;
 } Vehicule;
 
 

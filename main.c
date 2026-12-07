@@ -8,12 +8,14 @@
 #include "voiture.h"
 #include "menu.h"
 #include "occupation.h"
+#include "solution1_semaphore.h"
 
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
 
+
 /*===================================================================================================================*/
-/*                                         FONCTION DE DEFINITION DES ETATS           ,                              */
+/*                                         FONCTION DE DEFINITION DES ETATS                                          */
 /*===================================================================================================================*/
 
 void definir_etat(Vehicule tab[], Etat etat)
@@ -80,6 +82,7 @@ void reinitialiser_simulation(Vehicule tab[])
         tab[i].actif = 0;
     }
     occupation_init();
+    anneau_init();
 }
 
 /*===================================================================================================================*/
@@ -120,6 +123,10 @@ int main()
 
     //initialisation des cases d'occupations
     occupation_init();
+
+    //initialisation de l'anneau
+    anneau_init();
+    anneau_set_actif(1);
 
     //Création de la fenêtre principale
     window = SDL_CreateWindow("Simulateur", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1200, 800, SDL_WINDOW_SHOWN);
@@ -205,7 +212,7 @@ int main()
                  
                     ajouter_voiture(Vehicules, VOITURE_09, BAS, 4, 0);
                 }
-                if(event.key.keysym.sym == SDLK_f){etat_global = ARRET
+                if(event.key.keysym.sym == SDLK_f){
                  
                     ajouter_voiture(Vehicules, VOITURE_10, BAS, 4, 0);
                 }
@@ -235,6 +242,8 @@ int main()
                 if (r == INTERBLOCAGE_1) lancement_interblocage1(Vehicules);
                 if (r == INTERBLOCAGE_2) lancement_interblocage2(Vehicules);
                 if (r == INTERBLOCAGE_3) lancement_interblocage3(Vehicules);
+                if (r == ACTIVER_SOLUTION_1) anneau_set_actif(1);
+                if (r == DESACTIVER_SOLUTION_1) anneau_set_actif(0);
             }
                
         }          
@@ -265,6 +274,7 @@ int main()
         }
         }
 
+        //Fonction d'affichage du menu
         menu_afficher(renderer, vitesse);
         SDL_RenderPresent(renderer);  // affiche le résultat
 
@@ -284,8 +294,10 @@ int main()
         SDL_DestroyWindow(window);
     }
     menu_quitter();
+    anneau_detruire();
     
     SDL_Quit();
     return statut;
+    
 
 }
