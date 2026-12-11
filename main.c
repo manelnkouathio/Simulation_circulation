@@ -4,6 +4,7 @@
 #include<math.h>
 #include <SDL2/SDL_image.h>
 
+//importation des différents fichiers
 #include "interface.h"
 #include "voiture.h"
 #include "menu.h"
@@ -13,7 +14,6 @@
 
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
-
 
 /*===================================================================================================================*/
 /*                                         FONCTION DE DEFINITION DES ETATS                                          */
@@ -43,9 +43,7 @@ void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colon
                         break;
                     }  
                 }  
-    
 }
-
 /*===================================================================================================================*/
 /*                                         FONCTION DE DEFINITION DES ETATS           ,                              */
 /*===================================================================================================================*/
@@ -143,7 +141,6 @@ int main()
         fprintf(stderr, "Erreur SDL_CreateWindow : %s\n", SDL_GetError());
         goto Quit;
     }
-
 
     //creation du renderer de la simulation
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
@@ -244,17 +241,40 @@ int main()
                     reinitialiser_simulation(Vehicules);
                     etat_global = ARRET;
                 }
+
+                //Appel des boutons de variables et constantes
                 if (r == 1) etat_global = ROULE;
                 if (r == 0) etat_global = ARRET;
                 if (r == 2 && vitesse>1) vitesse--;
                 if (r == 3 && vitesse < 10) vitesse++; 
+
+                //Appel des boutons de lancement de l'interblocage
                 if (r == INTERBLOCAGE_1) lancement_interblocage1(Vehicules);
                 if (r == INTERBLOCAGE_2) lancement_interblocage2(Vehicules);
                 if (r == INTERBLOCAGE_3) lancement_interblocage3(Vehicules);
-                if (r == ACTIVER_SOLUTION_1) anneau_set_actif(1);
-                if (r == DESACTIVER_SOLUTION_1) anneau_set_actif(0);
-                if (r == ACTIVER_SOLUTION_2) anneau_set_actif2(1);
-                if (r == DESACTIVER_SOLUTION_2) anneau_set_actif2(0);
+
+                //Appel des boutons d'activation et désactivation de la solution
+                if (r == ACTIVER_SOLUTION_1)
+                {
+                    anneau_set_actif(1);
+                     anneau_set_actif2(0);
+                } 
+                if (r == DESACTIVER_SOLUTION_1)
+                {
+                    anneau_set_actif(0);
+                    anneau_set_actif2(0);
+                } 
+
+                if (r == ACTIVER_SOLUTION_2)
+                {
+                    anneau_set_actif2(1);
+                    anneau_set_actif(0);
+                } 
+                if (r == DESACTIVER_SOLUTION_2) 
+                {
+                    anneau_set_actif2(0);
+                    anneau_set_actif(0);
+                }
             }
                
         }          

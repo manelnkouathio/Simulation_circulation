@@ -47,14 +47,19 @@ typedef struct {
 /*                                         APPEL DES FONCTIONS CONSTRUITES                                           */
 /*===================================================================================================================*/
 
+//fonction de creation(initialisation) de la voiture
 Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne, Uint32 delai);
 
+//fonction de déplacement de la voiture
 void deplacer_voiture(Vehicule *v);
 
+//fonction de liberation des textures de la voitures
 void liberer_textures(void);
 
+//fonction de chargement des textures de la voitures
 int charger_textures(SDL_Renderer *renderer);
 
+//fonction d'affichage de la voiture
 void affiche_voiture(SDL_Renderer *renderer, Vehicule *v );
 
 #endif

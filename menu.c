@@ -122,14 +122,20 @@ static void dessiner_bouton(SDL_Renderer *renderer, SDL_Rect *r, const char *txt
 int menu_clic(int x, int y) 
 {
     SDL_Point p = {x, y};
+
+    //appel des fonctions de paramétrage de la solution
     if (SDL_PointInRect(&p, &btn_play)) return 1;
     if (SDL_PointInRect(&p, &btn_stop)) return 0;
     if (SDL_PointInRect(&p, &btn_replay)) return -2;
     if (SDL_PointInRect(&p, &btn_moins)) return 2;
     if (SDL_PointInRect(&p, &btn_plus)) return 3;
+
+    //appel des fonctions d'appels de l'interblocage
     if (SDL_PointInRect(&p, &btn_interblocage_1)) return INTERBLOCAGE_1;
     if (SDL_PointInRect(&p, &btn_interblocage_2)) return INTERBLOCAGE_2;
     if (SDL_PointInRect(&p, &btn_interblocage_3)) return INTERBLOCAGE_3;
+
+    //appel des fonctions d'activation et de désactivation de la solution
     if (SDL_PointInRect(&p, &btn_activerSol_1)) return ACTIVER_SOLUTION_1;
     if (SDL_PointInRect(&p, &btn_desactiverSol_1)) return DESACTIVER_SOLUTION_1;
     if (SDL_PointInRect(&p, &btn_activerSol_2)) return ACTIVER_SOLUTION_2;

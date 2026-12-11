@@ -23,7 +23,7 @@ static int anneau_case_index (int colonne, int ligne){
 }
 
 /*===================================================================================================================*/
-/*                              Fonction d'initialisation des variables disponibles                                  */
+/*                                 Fonction d'initialisation de la variable dispo                                    */
 /*===================================================================================================================*/
 
 void anneau_init2(void)
@@ -106,6 +106,7 @@ int anneau_entrer2(Vehicule *v, int colonne, int ligne)
 
     if(!entre) return 1;
 
+    //verificaiton de la possibilité d'entré dans l rond point
     if (possibleSoustractionMatricielle(dispo, (*v).need))
     {
         soustractionMatricielle(dispo, (*v).need);
