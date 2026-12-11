@@ -9,6 +9,7 @@
 #include <SDL2/SDL.h>
 #include "occupation.h"
 #include "solution1_semaphore.h"
+#include "solution2_HoldAndWait.h"
 
 static int occupation[N][N];
 
@@ -106,11 +107,21 @@ int tenter_deplacement(Vehicule tab[], int i)
         return 0;
     }
 
+    //Solution 2 HOLD AND WAIT
+    if(!anneau_entrer2(v, suivant.colonne, suivant.ligne)) {
+        (*v).etat = ARRET;
+        return 0;
+    }
+
+    int anc_col = (*v).colonne;
+    int anc_lig = (*v).ligne;
+
     //libération de l'ancienne case et occupation de la nouvelle case
     occupation_liberer((*v).colonne, (*v).ligne);
     deplacer_voiture(v);
     occupation_placer((*v).colonne, (*v).ligne, i);
     anneau_sortir(v, (*v).colonne, (*v).ligne);
+    anneau_liberer_case2(v, anc_col, anc_lig);
     (*v).etat = ROULE;
     return 1;
 }

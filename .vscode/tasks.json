@@ -14,6 +14,7 @@
                 "${workspaceFolder}/voiture.c",
                 "${workspaceFolder}/menu.c",
                 "${workspaceFolder}/solution1_semaphore.c",
+                "${workspaceFolder}/solution2_HoldAndWait.c",
                 "-o",
                 "${workspaceFolder}/main",
                 "-I/usr/include/SDL2",

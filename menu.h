@@ -9,6 +9,8 @@
 #define INTERBLOCAGE_3 6
 #define ACTIVER_SOLUTION_1 15
 #define DESACTIVER_SOLUTION_1 16
+#define ACTIVER_SOLUTION_2 17
+#define DESACTIVER_SOLUTION_2 18
 
 
 int menu_init(void);

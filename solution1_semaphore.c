@@ -3,7 +3,6 @@
     Implémentation de la solution 1 avec sémaphore pour la gestion de l'anneau d'interblocage.
 
 */
-
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,7 +15,6 @@
 static sem_t sem_anneau;
 static int sem_pret = 0;
 static int solution_active = 0;
-
 
 /*===================================================================================================================*/
 /*                                       FONCTION D'ACTIVATION DE LA SOLUTION                                        */
@@ -42,6 +40,7 @@ int anneau_est_actif(void)
 
 int anneau_entrer(Vehicule *v, int colonne, int ligne)
 {
+    //initialisation du booleen qui vérifie si la voiture entre bien dans l'anneau
     int entre = !anneau_contient((*v).colonne, (*v).ligne) && anneau_contient(colonne, ligne);
 
     if(!solution_active || !entre) return 1;
@@ -59,6 +58,7 @@ int anneau_entrer(Vehicule *v, int colonne, int ligne)
 
 void anneau_sortir(Vehicule *v, int colonne, int ligne)
 {
+    //Vérification de la sortir de l'anneau
     if ((*v).jeton && !anneau_contient(colonne, ligne))
     {
         sem_post(&sem_anneau);
@@ -80,7 +80,6 @@ int anneau_contient(int colonne, int ligne)
         return 0;
     }
 }
-
 
 /*===================================================================================================================*/
 /*                                       FONCTION DD'INITIALISATION DE L'ANNEAU                                      */
@@ -119,7 +118,7 @@ int anneau_jetons(void)
     int val = 0;
     if (sem_pret)
     {
-        sem_getvalue(&sem_anneau, &val);
+        sem_getvalue(&sem_anneau, &val); //copie le nombre actuelle de sem_anneau dans val
     }
     return val;
 }

@@ -88,8 +88,108 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
     v.dernier_deplacement = SDL_GetTicks();
     v.etat = ROULE;
     v.jeton = 0;
-    return v;
-
+ 
+    switch (type)
+    {
+        case VOITURE_01:
+            v.need[0] = 0;
+            v.need[1] = 0;
+            v.need[2] = 1;
+            v.need[3] = 0;
+            break;
+        case VOITURE_02:
+            v.need[0] = 0;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 0;
+            break;
+        case VOITURE_03:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 0;
+            break;
+        case VOITURE_04:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_05:
+            v.need[0] = 0;
+            v.need[1] = 0;
+            v.need[2] = 0;
+            v.need[3] = 1;
+            break;
+        case VOITURE_06:
+            v.need[0] = 0;
+            v.need[1] = 0;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_07:
+            v.need[0] = 0;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_08:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_09:
+            v.need[0] = 1;
+            v.need[1] = 0;
+            v.need[2] = 0;
+            v.need[3] = 0;
+            break;
+        case VOITURE_10:
+            v.need[0] = 1;
+            v.need[1] = 0;
+            v.need[2] = 0;
+            v.need[3] = 1;
+            break;
+        case VOITURE_11:
+            v.need[0] = 1;
+            v.need[1] = 0;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_12:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        case VOITURE_13:
+            v.need[0] = 0;
+            v.need[1] = 1;
+            v.need[2] = 0;
+            v.need[3] = 0;
+            break;
+        case VOITURE_14:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 0;
+            v.need[3] = 0;
+            break;
+        case VOITURE_15:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 0;
+            v.need[3] = 1;
+            break;
+        case VOITURE_16:
+            v.need[0] = 1;
+            v.need[1] = 1;
+            v.need[2] = 1;
+            v.need[3] = 1;
+            break;
+        
+    }
+       return v;
 }
 
 /*===================================================================================================================*/
@@ -102,6 +202,8 @@ void deplacer_voiture(Vehicule *v)
     {
     /*=============================== ENTREE SUD ===============================*/
     case VOITURE_01:    // à droite : vers l'est
+        
+  
         if((*v).ligne > 5){
             (*v).direction = HAUT;
             (*v).ligne = (*v).ligne - 1;

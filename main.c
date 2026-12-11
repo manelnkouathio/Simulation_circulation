@@ -9,6 +9,7 @@
 #include "menu.h"
 #include "occupation.h"
 #include "solution1_semaphore.h"
+#include "solution2_HoldAndWait.h"
 
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
@@ -42,6 +43,7 @@ void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colon
                         break;
                     }  
                 }  
+    
 }
 
 /*===================================================================================================================*/
@@ -83,6 +85,9 @@ void reinitialiser_simulation(Vehicule tab[])
     }
     occupation_init();
     anneau_init();
+
+    //reinitialisation de dispo
+    anneau_init2();
 }
 
 /*===================================================================================================================*/
@@ -124,9 +129,13 @@ int main()
     //initialisation des cases d'occupations
     occupation_init();
 
+    //initialisation de l'anneau pour la solution 2
+    anneau_init2();
+
     //initialisation de l'anneau
     anneau_init();
-    anneau_set_actif(1);
+    anneau_set_actif(0);
+    anneau_set_actif2(0);
 
     //Création de la fenêtre principale
     window = SDL_CreateWindow("Simulateur", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1200, 800, SDL_WINDOW_SHOWN);
@@ -244,6 +253,8 @@ int main()
                 if (r == INTERBLOCAGE_3) lancement_interblocage3(Vehicules);
                 if (r == ACTIVER_SOLUTION_1) anneau_set_actif(1);
                 if (r == DESACTIVER_SOLUTION_1) anneau_set_actif(0);
+                if (r == ACTIVER_SOLUTION_2) anneau_set_actif2(1);
+                if (r == DESACTIVER_SOLUTION_2) anneau_set_actif2(0);
             }
                
         }          
@@ -299,5 +310,4 @@ int main()
     SDL_Quit();
     return statut;
     
-
 }

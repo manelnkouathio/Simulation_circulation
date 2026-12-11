@@ -39,6 +39,7 @@ typedef struct {
     float        vitesse;    /* pixels par image */
     Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
     int          jeton;
+    int          need[4];
 } Vehicule;
 
 

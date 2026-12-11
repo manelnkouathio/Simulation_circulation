@@ -25,24 +25,28 @@ static TTF_Font *police_solution = NULL;
 
 //creation du rectangle pour le boutton play et stop
 
-static SDL_Rect btn_play = {840, 125, 150, 60};
-static SDL_Rect btn_stop = {1010, 125, 150, 60};
-static SDL_Rect btn_replay = {925, 200, 150, 60};
+static SDL_Rect btn_play = {840, 110, 150, 60};
+static SDL_Rect btn_stop = {1010, 110, 150, 60};
+static SDL_Rect btn_replay = {925, 185, 150, 60};
 
 //Creation des bouttons d'ajout de vitesse et de retranchement
 
-static SDL_Rect btn_moins = {840, 280, 60, 60};
-static SDL_Rect zone_vitesse = {910, 280, 180, 60};
-static SDL_Rect btn_plus = {1100, 280, 60, 60};
+static SDL_Rect btn_moins = {840, 260, 60, 60};
+static SDL_Rect zone_vitesse = {910, 260, 180, 60};
+static SDL_Rect btn_plus = {1100, 260, 60, 60};
 
 //creation du boutons de l'interblocage
-static SDL_Rect btn_interblocage_1 = {820, 415, 110, 60};
-static SDL_Rect btn_interblocage_2 = {950, 415, 110, 60};
-static SDL_Rect btn_interblocage_3 = {1080, 415, 110, 60};
+static SDL_Rect btn_interblocage_1 = {820, 390, 110, 60};
+static SDL_Rect btn_interblocage_2 = {950, 390, 110, 60};
+static SDL_Rect btn_interblocage_3 = {1080, 390, 110, 60};
 
 //Creation des boutons de la solution 1
-static SDL_Rect btn_activerSol_1 = {840, 530, 150, 60};
-static SDL_Rect btn_activerSol_2 = {1020, 530, 160, 60};
+static SDL_Rect btn_activerSol_1 = {840, 500, 150, 50};
+static SDL_Rect btn_desactiverSol_1 = {1020, 500, 160, 50};
+
+//Creation des boutons de la solution 2
+static SDL_Rect btn_activerSol_2 = {840, 605, 150, 50};
+static SDL_Rect btn_desactiverSol_2 = {1020, 605, 160, 50};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -60,7 +64,7 @@ int menu_init(void)
     //Ceation de la police d'ecriture
     police_titre = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 48);
     police_bouton  = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20);
-    police_solution = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 30);
+    police_solution = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 27);
 
     if (police_titre == NULL)
     {
@@ -127,7 +131,9 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_interblocage_2)) return INTERBLOCAGE_2;
     if (SDL_PointInRect(&p, &btn_interblocage_3)) return INTERBLOCAGE_3;
     if (SDL_PointInRect(&p, &btn_activerSol_1)) return ACTIVER_SOLUTION_1;
-    if (SDL_PointInRect(&p, &btn_activerSol_2)) return DESACTIVER_SOLUTION_1;
+    if (SDL_PointInRect(&p, &btn_desactiverSol_1)) return DESACTIVER_SOLUTION_1;
+    if (SDL_PointInRect(&p, &btn_activerSol_2)) return ACTIVER_SOLUTION_2;
+    if (SDL_PointInRect(&p, &btn_desactiverSol_2)) return DESACTIVER_SOLUTION_2;
     return -1;
 }
 
@@ -157,19 +163,28 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     SDL_Surface *surf3 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 1 : SEMAPHORE", blanc);
     if (surf3 == NULL) return;
 
+    //affichage du titre STATEGIE 1
+    SDL_Surface *surf4 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 2 : HOLD AND WAIT", blanc);
+    if (surf4 == NULL) return;
+
     //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
-    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 40, (*surf).w, (*surf).h };
+    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 25, (*surf).w, (*surf).h };
     SDL_RenderCopy(renderer, tex, NULL, &dest);
 
     //Creation de la texture d'affichage de la statégie 1
     SDL_Texture *tex3 = SDL_CreateTextureFromSurface(renderer, surf3);
-    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 490, (*surf3).w, (*surf3).h };
+    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 460, (*surf3).w, (*surf3).h };
     SDL_RenderCopy(renderer, tex3, NULL, &dest3);
+
+    //Creation de la texture d'affichage de la statégie 1
+    SDL_Texture *tex4 = SDL_CreateTextureFromSurface(renderer, surf4);
+    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 560, (*surf4).w, (*surf4).h };
+    SDL_RenderCopy(renderer, tex4, NULL, &dest4);
 
     //Creation de la texture d'affichage pour l'interblocage
     SDL_Texture *tex2 = SDL_CreateTextureFromSurface(renderer, surf2);
-    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 360, (*surf2).w, (*surf2).h };
+    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 335, (*surf2).w, (*surf2).h };
     SDL_RenderCopy(renderer, tex2, NULL, &dest2);
 
     //LIberation des textures
@@ -179,6 +194,8 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     SDL_FreeSurface(surf2);
     SDL_DestroyTexture(tex3);
     SDL_FreeSurface(surf3);
+    SDL_DestroyTexture(tex4);
+    SDL_FreeSurface(surf4);
 
     //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
@@ -204,6 +221,10 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
 
     //creation du boutton d'activation et de désactivation de la solution 1
     dessiner_bouton(renderer, &btn_activerSol_1, "ACTIVER", rouge);
-    dessiner_bouton(renderer, &btn_activerSol_2, "DESACTIVER", jaune);
+    dessiner_bouton(renderer, &btn_desactiverSol_1, "DESACTIVER", jaune);
+
+    //creation du boutton d'activation et de désactivation de la solution 2
+    dessiner_bouton(renderer, &btn_activerSol_2, "ACTIVER", rouge);
+    dessiner_bouton(renderer, &btn_desactiverSol_2, "DESACTIVER", jaune);
 
 }
