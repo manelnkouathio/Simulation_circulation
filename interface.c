@@ -77,7 +77,6 @@ void dessiner_terrain(SDL_Renderer *renderer){
     SDL_SetRenderDrawColor(renderer, 46, 204, 113, 255);
     fill_circle(renderer, CELL_SIZE * 5, CELL_SIZE * 5, 20);
 
-
     //Creation du passage clouté
     for (int i = 3; i<11; i++){
 

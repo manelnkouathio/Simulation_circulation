@@ -27,15 +27,18 @@ static TTF_Font *police_titre = NULL;
 static TTF_Font *police_bouton = NULL;
 static TTF_Font *police_solution = NULL;
 
+//creation du rectangle pour le boutton de lancement
+static SDL_Rect btn_lancement = {840, 75, 320, 45};
+
 //creation du rectangle pour le boutton play et stop
-static SDL_Rect btn_play = {840, 110, 150, 60};
-static SDL_Rect btn_stop = {1010, 110, 150, 60};
-static SDL_Rect btn_replay = {925, 185, 150, 60};
+static SDL_Rect btn_play = {840, 130, 150, 45};
+static SDL_Rect btn_stop = {1010, 130, 150, 45};
+static SDL_Rect btn_replay = {925, 190, 150, 45};
 
 //Creation des bouttons d'ajout de vitesse et de retranchement
-static SDL_Rect btn_moins = {840, 260, 60, 60};
-static SDL_Rect zone_vitesse = {910, 260, 180, 60};
-static SDL_Rect btn_plus = {1100, 260, 60, 60};
+static SDL_Rect btn_moins = {840, 250, 60, 45};
+static SDL_Rect zone_vitesse = {910, 250, 180, 45};
+static SDL_Rect btn_plus = {1100, 250, 60, 45};
 
 //creation du boutons de l'interblocage
 static SDL_Rect btn_interblocage_1 = {820, 390, 110, 60};
@@ -47,8 +50,8 @@ static SDL_Rect btn_activerSol_1 = {840, 500, 150, 50};
 static SDL_Rect btn_desactiverSol_1 = {1020, 500, 160, 50};
 
 //Creation des boutons de la solution 2
-static SDL_Rect btn_activerSol_2 = {840, 605, 150, 50};
-static SDL_Rect btn_desactiverSol_2 = {1020, 605, 160, 50};
+static SDL_Rect btn_activerSol_2 = {840, 600, 150, 45};
+static SDL_Rect btn_desactiverSol_2 = {1020, 600, 160, 45};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -64,7 +67,7 @@ int menu_init(void)
     }
 
     //Ceation de la police d'ecriture
-    police_titre = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 48);
+    police_titre = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 40);
     police_bouton  = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20);
     police_solution = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 27);
 
@@ -94,6 +97,28 @@ void menu_quitter(void)
 
 static void dessiner_bouton(SDL_Renderer *renderer, SDL_Rect *r, const char *txt, SDL_Color couleur)
 {
+
+    //Effet de survol et de clic
+    SDL_Point souris;
+    Uint32 etat_souris = SDL_GetMouseState(&souris.x, &souris.y);
+
+    if (SDL_PointInRect(&souris, r) && r != &zone_vitesse)
+    {
+        if (etat_souris & SDL_BUTTON(SDL_BUTTON_LEFT))
+        {
+            //clic : plus sombre
+            couleur.r = couleur.r * 70 / 100;
+            couleur.g = couleur.g * 70 / 100;
+            couleur.b = couleur.b * 70 / 100;
+        }
+        else
+        {
+            //survol : plus clair
+            couleur.r += (255 - couleur.r) * 25 / 100;
+            couleur.g += (255 - couleur.g) * 25 / 100;
+            couleur.b += (255 - couleur.b) * 25 / 100;
+        }
+    }
 
     //Dessin des rectangles des bouttons
     SDL_SetRenderDrawColor(renderer, couleur.r, couleur.g, couleur.b, 255);
@@ -131,6 +156,7 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_replay)) return -2;
     if (SDL_PointInRect(&p, &btn_moins)) return 2;
     if (SDL_PointInRect(&p, &btn_plus)) return 3;
+    if (SDL_PointInRect(&p, &btn_lancement)) return LANCEMENT_ALEATOIRE;
 
     //appel des fonctions d'appels de l'interblocage
     if (SDL_PointInRect(&p, &btn_interblocage_1)) return INTERBLOCAGE_1;
@@ -194,7 +220,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
-    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 25, (*surf).w, (*surf).h };
+    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 10, (*surf).w, (*surf).h };
     SDL_RenderCopy(renderer, tex, NULL, &dest);
 
     //Creation de la texture d'affichage de la statégie 1
@@ -226,6 +252,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_Color vert = {39, 174, 96, 255};
     SDL_Color rouge = {192, 57, 43, 255};
     SDL_Color jaune = {255, 193, 7, 255};
+    dessiner_bouton(renderer, &btn_lancement, "LANCEMENT ALEATOIRE", vert);
     dessiner_bouton(renderer, &btn_play, "PLAY", vert);
     dessiner_bouton(renderer, &btn_stop, "STOP", rouge);
     dessiner_bouton(renderer, &btn_replay, "REPLAY", jaune);

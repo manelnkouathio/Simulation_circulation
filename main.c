@@ -3,6 +3,7 @@
 #include<SDL2/SDL.h>
 #include<math.h>
 #include <SDL2/SDL_image.h>
+#include <time.h>
 
 //importation des différents fichiers
 #include "interface.h"
@@ -12,8 +13,12 @@
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
 
+
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
+
+//Variable de test sur la fonction lancement :
+static int isLancement = 0;
 
 /*===================================================================================================================*/
 /*                                         FONCTION DE DEFINITION DES ETATS                                          */
@@ -86,7 +91,72 @@ void reinitialiser_simulation(Vehicule tab[])
 
     //reinitialisation de dispo
     anneau_init2();
+
+    isLancement = 0;
 }
+
+/*===================================================================================================================*/
+/*                              FONCTION DE GENERATION DES VOITURES ALEATOIRES                                       */
+/*===================================================================================================================*/
+
+void generation_voiture(Vehicule Vehicules[]){
+    int seed = rand() % 60;   
+    switch (seed)
+    {
+    case 0:
+        ajouter_voiture(Vehicules, VOITURE_01, HAUT, 5, 9);
+        break;
+    case 1:
+        ajouter_voiture(Vehicules, VOITURE_02, HAUT, 5, 9);
+        break;
+    case 2:
+        ajouter_voiture(Vehicules, VOITURE_03, HAUT, 5, 9);
+        break;
+    case 3:
+        ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
+        break;
+    case 4:
+        ajouter_voiture(Vehicules, VOITURE_05, DROITE, 0, 5);
+        break;
+    case 5:
+        ajouter_voiture(Vehicules, VOITURE_06, DROITE, 0, 5);
+        break;
+    case 6:
+        ajouter_voiture(Vehicules, VOITURE_07, DROITE, 0, 5);
+        break;
+    case 7:
+        ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);
+        break;
+    case 8:
+        ajouter_voiture(Vehicules, VOITURE_09, BAS, 4, 0);
+        break;
+    case 9:
+        ajouter_voiture(Vehicules, VOITURE_10, BAS, 4, 0);
+        break;
+    case 10:
+        ajouter_voiture(Vehicules, VOITURE_11, BAS, 4, 0);
+        break;
+    case 11:
+        ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
+        break;
+    case 12:
+        ajouter_voiture(Vehicules, VOITURE_13, GAUCHE, 9, 4);
+        break;
+    case 13:
+        ajouter_voiture(Vehicules, VOITURE_14, GAUCHE, 9, 4);
+        break;
+    case 14:
+        ajouter_voiture(Vehicules, VOITURE_15, GAUCHE, 9, 4);
+        break;
+    case 15:
+        ajouter_voiture(Vehicules, VOITURE_16, GAUCHE, 9, 4);
+        break;
+    
+    default:
+        break;
+    }
+}
+
 
 /*===================================================================================================================*/
 /*                                                   FONCTION MAIN                                                   */
@@ -94,6 +164,7 @@ void reinitialiser_simulation(Vehicule tab[])
 
 int main()
 {
+    
     /*===================================================================================================================*/
     /*                                INITIALISATION DES PARAMETRES D'AFFICHAGE                                          */
     /*===================================================================================================================*/
@@ -126,6 +197,9 @@ int main()
         fprintf(stderr, "Erreur SDL_Init : %s", SDL_GetError());
         goto Quit;
     }
+
+    //Initialisation du génerateurs
+    srand(time(NULL));
 
     //initialisation des cases d'occupations
     occupation_init();
@@ -250,6 +324,8 @@ int main()
                 if (r == 0) etat_global = ARRET;
                 if (r == 2 && vitesse>1) vitesse--;
                 if (r == 3 && vitesse < 10) vitesse++; 
+                if (r == LANCEMENT_ALEATOIRE) isLancement = 1;
+
 
                 //Appel des boutons de lancement de l'interblocage
                 if (r == INTERBLOCAGE_1) lancement_interblocage1(Vehicules);
@@ -282,7 +358,9 @@ int main()
                
         }          
 
+        
         Uint32 duree = 1100 - vitesse * 100;
+
     //Fonction de déplacement de la machine
     if(etat_global == ROULE){
         if(SDL_GetTicks() - dernier_tick >= duree) {
@@ -294,11 +372,18 @@ int main()
                 }
             }
 
+             if(isLancement){
+                for (int i = rand() % 3; i >= 0; i--)
+                    generation_voiture(Vehicules);
+            }
+            
+
             //Détection d'un interblocage circulaire entre les voitures de l'anneau
             interblocage_detecte = detection_interblocage_anneau(Vehicules, MAX_VEHICULES);
         }
     }
     else {
+        
     dernier_tick = SDL_GetTicks();   /* évite que les voitures se précipitent à la reprise */
     }
 

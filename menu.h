@@ -11,6 +11,7 @@
 #define DESACTIVER_SOLUTION_1 16
 #define ACTIVER_SOLUTION_2 17
 #define DESACTIVER_SOLUTION_2 18
+#define LANCEMENT_ALEATOIRE 10
 
 //FOnction d'initialisation du menu
 int menu_init(void);
