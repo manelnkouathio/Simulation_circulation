@@ -51,6 +51,19 @@ int occupation_case_libre(int colonne, int ligne)
 }
 
 /*===================================================================================================================*/
+/*                          FONCTION DE RECUPERATION DU VEHICULE D'UNE CASE                                         */
+/*===================================================================================================================*/
+
+int occupation_vehicule(int colonne, int ligne)
+{
+    if (colonne >= 0 && colonne < N && ligne >= 0 && ligne < N)
+    {
+        return occupation[ligne][colonne];
+    }
+    return -1;
+}
+
+/*===================================================================================================================*/
 /*                          FONCTION DE VERIFICATION DES CASES CRITIQUES OCCUPEE                                     */
 /*===================================================================================================================*/
 
@@ -125,3 +138,5 @@ int tenter_deplacement(Vehicule tab[], int i)
     (*v).etat = ROULE;
     return 1;
 }
+
+

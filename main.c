@@ -118,6 +118,9 @@ int main()
     //Creation du tick de déplacement
     Uint32 dernier_tick = SDL_GetTicks();
 
+    //variable d'état de l'interblocage (recalculée à chaque image dans la boucle)
+    int interblocage_detecte = 0;
+
     //Ininialisation de la SDL
     if(SDL_Init(SDL_INIT_VIDEO) != 0){
         fprintf(stderr, "Erreur SDL_Init : %s", SDL_GetError());
@@ -230,7 +233,6 @@ int main()
                  
                     ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
                 }
-            
             }  
             
             //fonction d'appel des boutons du menu
@@ -240,6 +242,7 @@ int main()
                 {
                     reinitialiser_simulation(Vehicules);
                     etat_global = ARRET;
+                    interblocage_detecte = 0;
                 }
 
                 //Appel des boutons de variables et constantes
@@ -290,6 +293,9 @@ int main()
                     tenter_deplacement(Vehicules, i);
                 }
             }
+
+            //Détection d'un interblocage circulaire entre les voitures de l'anneau
+            interblocage_detecte = detection_interblocage_anneau(Vehicules, MAX_VEHICULES);
         }
     }
     else {
@@ -306,7 +312,7 @@ int main()
         }
 
         //Fonction d'affichage du menu
-        menu_afficher(renderer, vitesse);
+        menu_afficher(renderer, vitesse, interblocage_detecte);
         SDL_RenderPresent(renderer);  // affiche le résultat
 
     }
@@ -329,5 +335,4 @@ int main()
     
     SDL_Quit();
     return statut;
-    
 }

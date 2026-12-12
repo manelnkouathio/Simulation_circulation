@@ -1,10 +1,8 @@
 /*
     menu.c
     Ce code permet la création du menu de configuration du projet en 2d avec les options suivants :
-
     - Creation de la fenêtre de menu
     - Creation des bouttons de configuration
-
 */
 
 #include <stdio.h>
@@ -13,24 +11,28 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 #include "menu.h"
+#include "solution1_semaphore.h"
+#include "solution2_HoldAndWait.h"
+
+//variable d'affichage de l'interblocage
+static char interblocage[32];
 
 //Creation des constantes du menu
 #define MENU_X 800
 #define MENU_L 400
 #define MENU_H 800
 
+//Creation des variable de police d'écriture
 static TTF_Font *police_titre = NULL;
 static TTF_Font *police_bouton = NULL;
 static TTF_Font *police_solution = NULL;
 
 //creation du rectangle pour le boutton play et stop
-
 static SDL_Rect btn_play = {840, 110, 150, 60};
 static SDL_Rect btn_stop = {1010, 110, 150, 60};
 static SDL_Rect btn_replay = {925, 185, 150, 60};
 
 //Creation des bouttons d'ajout de vitesse et de retranchement
-
 static SDL_Rect btn_moins = {840, 260, 60, 60};
 static SDL_Rect zone_vitesse = {910, 260, 180, 60};
 static SDL_Rect btn_plus = {1100, 260, 60, 60};
@@ -144,11 +146,28 @@ int menu_clic(int x, int y)
 }
 
 /*===================================================================================================================*/
+/*                                    FONCTION DE DETECTION DE L'INTERBLOCAGE                                        */
+/*===================================================================================================================*/
+void detection_interblocage(int interblocage_detecte)
+{
+    if (interblocage_detecte)
+    {
+        snprintf(interblocage, sizeof(interblocage), "INTERBLOCAGE");
+    }
+    else
+    {
+        snprintf(interblocage, sizeof(interblocage), "CIRCULATION NORMAL");
+    }
+}
+
+/*===================================================================================================================*/
 /*                                        AFFICHAGE DU MENU D'ECHANGE                                                */
 /*===================================================================================================================*/
 
-void menu_afficher(SDL_Renderer *renderer, int vitesse)
+
+void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte)
 {
+
     //panneau de configuration
     SDL_Rect panneau = { MENU_X, 0, MENU_L, MENU_H };
     SDL_SetRenderDrawColor(renderer, 30, 41, 59, 255);
@@ -183,7 +202,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 460, (*surf3).w, (*surf3).h };
     SDL_RenderCopy(renderer, tex3, NULL, &dest3);
 
-    //Creation de la texture d'affichage de la statégie 1
+    //Creation de la texture d'affichage de la statégie 2
     SDL_Texture *tex4 = SDL_CreateTextureFromSurface(renderer, surf4);
     SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 560, (*surf4).w, (*surf4).h };
     SDL_RenderCopy(renderer, tex4, NULL, &dest4);
@@ -206,7 +225,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
     SDL_Color rouge = {192, 57, 43, 255};
-     SDL_Color jaune = {255, 193, 7, 255};
+    SDL_Color jaune = {255, 193, 7, 255};
     dessiner_bouton(renderer, &btn_play, "PLAY", vert);
     dessiner_bouton(renderer, &btn_stop, "STOP", rouge);
     dessiner_bouton(renderer, &btn_replay, "REPLAY", jaune);
@@ -233,4 +252,46 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse)
     dessiner_bouton(renderer, &btn_activerSol_2, "ACTIVER", rouge);
     dessiner_bouton(renderer, &btn_desactiverSol_2, "DESACTIVER", jaune);
 
+    //affichage des messages de prevention
+    char prevention[32];
+    if(!anneau_est_actif() && !anneau_est_actif2())
+    {
+        snprintf(prevention, sizeof(prevention), "SOLUTION DESACTIVER");
+    }
+    else
+    {
+        if(anneau_est_actif2()){
+            snprintf(prevention, sizeof(prevention), "SOLUTION 2 ACTIVER");
+        }
+        if(anneau_est_actif()){
+            snprintf(prevention, sizeof(prevention), "SOLUTION 1 ACTIVER");
+        }   
+    }
+    
+    SDL_Surface *pop = TTF_RenderUTF8_Blended(police_solution, prevention, jaune);
+    if (pop == NULL) return;
+
+    //Creation de la texture d'affichage pour le titre
+    SDL_Texture *tex5 = SDL_CreateTextureFromSurface(renderer, pop);
+    SDL_Rect dest5 = { 5 , 20, (*pop).w, (*pop).h };
+    SDL_RenderCopy(renderer, tex5, NULL, &dest5);
+
+    //Liberation des textures
+    SDL_DestroyTexture(tex5);
+    SDL_FreeSurface(pop);
+
+    //affichage du message de détection d'interblocage
+    detection_interblocage(interblocage_detecte);
+    SDL_Color couleur_inter = interblocage_detecte ? rouge : vert;
+    SDL_Surface *pop2 = TTF_RenderUTF8_Blended(police_solution, interblocage, couleur_inter);
+    if (pop2 == NULL) return;
+
+    //Creation de la texture d'affichage pour le titre
+    SDL_Texture *tex6 = SDL_CreateTextureFromSurface(renderer, pop2);
+    SDL_Rect dest6 = {MENU_H / 2 + 100 , 20, (*pop2).w, (*pop2).h };
+    SDL_RenderCopy(renderer, tex6, NULL, &dest6);
+
+    //Liberation des textures
+    SDL_DestroyTexture(tex6);
+    SDL_FreeSurface(pop2);
 }

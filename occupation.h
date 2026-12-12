@@ -9,6 +9,9 @@ void occupation_init(void);
 //FONCTION DE VERIFICATION D'UNE CASE LIBRE
 int occupation_case_libre(int colonne, int ligne);
 
+//FONCTION DE RECUPERATION DU VEHICULE OCCUPANT UNE CASE (indice ou -1)
+int occupation_vehicule(int colonne, int ligne);
+
 //FONCTION D'OCCUPATION DES CASES
 void occupation_placer(int colonne, int ligne, int indice);
 

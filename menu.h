@@ -22,6 +22,6 @@ void menu_quitter(void);
 int menu_clic(int x, int y);
 
 //fonction d'affichage du menu
-void menu_afficher(SDL_Renderer *renderer, int vitesse);
+void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte);
 
 #endif
