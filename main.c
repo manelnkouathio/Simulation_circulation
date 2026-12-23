@@ -12,7 +12,7 @@
 #include "occupation.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
-
+#include "detection_interblocage.h"
 
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
@@ -156,7 +156,6 @@ void generation_voiture(Vehicule Vehicules[]){
         break;
     }
 }
-
 
 /*===================================================================================================================*/
 /*                                                   FONCTION MAIN                                                   */
@@ -376,10 +375,6 @@ int main()
                 for (int i = rand() % 3; i >= 0; i--)
                     generation_voiture(Vehicules);
             }
-            
-
-            //Détection d'un interblocage circulaire entre les voitures de l'anneau
-            interblocage_detecte = detection_interblocage_anneau(Vehicules, MAX_VEHICULES);
         }
     }
     else {
@@ -393,8 +388,11 @@ int main()
         for (int i = 0; i < MAX_VEHICULES; i++) {
         if (Vehicules[i].actif) {
         affiche_voiture(renderer, &Vehicules[i]);
+            }
         }
-        }
+
+        interblocage_detecte = detecter_interblocage(Vehicules, MAX_VEHICULES);
+
 
         //Fonction d'affichage du menu
         menu_afficher(renderer, vitesse, interblocage_detecte);

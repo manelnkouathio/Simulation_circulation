@@ -25,7 +25,4 @@ void anneau_liberer_case2(Vehicule *v, int ancienne_col, int ancienne_lig);
 //Fonction de détection de si les cases sont finies
 int detection_dispo(void);
 
-//Fonction de détection d'un interblocage circulaire entre les véhicules de l'anneau
-int detection_interblocage_anneau(Vehicule tab[], int max_vehicules);
-
 #endif 

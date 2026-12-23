@@ -41,17 +41,21 @@ static SDL_Rect zone_vitesse = {910, 250, 180, 45};
 static SDL_Rect btn_plus = {1100, 250, 60, 45};
 
 //creation du boutons de l'interblocage
-static SDL_Rect btn_interblocage_1 = {820, 390, 110, 60};
-static SDL_Rect btn_interblocage_2 = {950, 390, 110, 60};
-static SDL_Rect btn_interblocage_3 = {1080, 390, 110, 60};
+static SDL_Rect btn_interblocage_1 = {820, 360, 110, 45};
+static SDL_Rect btn_interblocage_2 = {950, 360, 110, 45};
+static SDL_Rect btn_interblocage_3 = {1080, 360, 110, 45};
 
 //Creation des boutons de la solution 1
-static SDL_Rect btn_activerSol_1 = {840, 500, 150, 50};
-static SDL_Rect btn_desactiverSol_1 = {1020, 500, 160, 50};
+static SDL_Rect btn_activerSol_1 = {840, 470, 150, 45};
+static SDL_Rect btn_desactiverSol_1 = {1020, 470, 160, 45};
 
 //Creation des boutons de la solution 2
-static SDL_Rect btn_activerSol_2 = {840, 600, 150, 45};
-static SDL_Rect btn_desactiverSol_2 = {1020, 600, 160, 45};
+static SDL_Rect btn_activerSol_2 = {840, 570, 150, 45};
+static SDL_Rect btn_desactiverSol_2 = {1020, 570, 160, 45};
+
+//Creation des boutons de la solution 4
+static SDL_Rect btn_activerSol_4 = {840, 742, 150, 45};
+static SDL_Rect btn_desactiverSol_4 = {1020, 742, 160, 45};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -214,9 +218,13 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_Surface *surf3 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 1 : SEMAPHORE", blanc);
     if (surf3 == NULL) return;
 
-    //affichage du titre STATEGIE 1
+    //affichage du titre STATEGIE 2
     SDL_Surface *surf4 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 2 : HOLD AND WAIT", blanc);
     if (surf4 == NULL) return;
+
+    //affichage du titre STATEGIE 4
+    SDL_Surface *surf7 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 3 : CORRECTION", blanc);
+    if (surf7 == NULL) return;
 
     //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
@@ -225,17 +233,22 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //Creation de la texture d'affichage de la statégie 1
     SDL_Texture *tex3 = SDL_CreateTextureFromSurface(renderer, surf3);
-    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 460, (*surf3).w, (*surf3).h };
+    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 420, (*surf3).w, (*surf3).h };
     SDL_RenderCopy(renderer, tex3, NULL, &dest3);
 
     //Creation de la texture d'affichage de la statégie 2
     SDL_Texture *tex4 = SDL_CreateTextureFromSurface(renderer, surf4);
-    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 560, (*surf4).w, (*surf4).h };
+    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 530, (*surf4).w, (*surf4).h };
     SDL_RenderCopy(renderer, tex4, NULL, &dest4);
+
+    //Creation de la texture d'affichage de la statégie 4
+    SDL_Texture *tex7 = SDL_CreateTextureFromSurface(renderer, surf7);
+    SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 700, (*surf7).w, (*surf7).h };
+    SDL_RenderCopy(renderer, tex7, NULL, &dest7);
 
     //Creation de la texture d'affichage pour l'interblocage
     SDL_Texture *tex2 = SDL_CreateTextureFromSurface(renderer, surf2);
-    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 335, (*surf2).w, (*surf2).h };
+    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 305, (*surf2).w, (*surf2).h };
     SDL_RenderCopy(renderer, tex2, NULL, &dest2);
 
     //LIberation des textures
@@ -247,6 +260,8 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_FreeSurface(surf3);
     SDL_DestroyTexture(tex4);
     SDL_FreeSurface(surf4);
+    SDL_DestroyTexture(tex7);
+    SDL_FreeSurface(surf7);
 
     //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
@@ -278,6 +293,10 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     //creation du boutton d'activation et de désactivation de la solution 2
     dessiner_bouton(renderer, &btn_activerSol_2, "ACTIVER", rouge);
     dessiner_bouton(renderer, &btn_desactiverSol_2, "DESACTIVER", jaune);
+
+    //creation du boutton d'activation et de désactivation de la solution 4
+    dessiner_bouton(renderer, &btn_activerSol_4, "ACTIVER", rouge);
+    dessiner_bouton(renderer, &btn_desactiverSol_4, "DESACTIVER", jaune);
 
     //affichage des messages de prevention
     char prevention[32];
