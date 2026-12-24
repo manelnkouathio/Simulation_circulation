@@ -13,6 +13,7 @@
 #include "menu.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
+#include "solution4_correction.h"
 
 //variable d'affichage de l'interblocage
 static char interblocage[32];
@@ -172,6 +173,9 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_desactiverSol_1)) return DESACTIVER_SOLUTION_1;
     if (SDL_PointInRect(&p, &btn_activerSol_2)) return ACTIVER_SOLUTION_2;
     if (SDL_PointInRect(&p, &btn_desactiverSol_2)) return DESACTIVER_SOLUTION_2;
+    if (SDL_PointInRect(&p, &btn_activerSol_4)) return ACTIVER_SOLUTION_4;
+    if (SDL_PointInRect(&p, &btn_desactiverSol_4)) return DESACTIVER_SOLUTION_4;
+    
     return -1;
 }
 
@@ -300,7 +304,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //affichage des messages de prevention
     char prevention[32];
-    if(!anneau_est_actif() && !anneau_est_actif2())
+    if(!anneau_est_actif() && !anneau_est_actif2() && !correction_est_actif())
     {
         snprintf(prevention, sizeof(prevention), "SOLUTION DESACTIVER");
     }
@@ -312,6 +316,9 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
         if(anneau_est_actif()){
             snprintf(prevention, sizeof(prevention), "SOLUTION 1 ACTIVER");
         }   
+        if(correction_est_actif()) {
+            snprintf(prevention, sizeof(prevention), "SOLUTION 4 ACITVER");
+        }
     }
     
     SDL_Surface *pop = TTF_RenderUTF8_Blended(police_solution, prevention, jaune);

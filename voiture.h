@@ -6,10 +6,12 @@
 #define N 10
 #define CELL_SIZE 80
 #define NB_TYPES 16
+#define MAX_PAS 32
+
 
 /*===================================================================================================================*/
 /*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */
-/*===================================================================================================================*/
+/*==========ù=========================================================================================================*/
 
 typedef enum {HAUT, DROITE, BAS, GAUCHE} Direction;
 
@@ -20,12 +22,18 @@ typedef enum {
     VOITURE_13, VOITURE_14, VOITURE_15, VOITURE_16
 } TypeVehicule;
 
-typedef enum {ROULE, ARRET } Etat;
+typedef enum {ROULE, ARRET, RECUL} Etat;
 
 
 /*===================================================================================================================*/
 /*                                 DEFINITION DE LA STRUCTURE D'UNE VOITURE                                          */
 /*===================================================================================================================*/
+
+typedef struct {
+    int ligne;
+    int colonne;
+    Direction direction;
+} Pas;
 
 typedef struct {
     int          actif;      /* 1 = présent dans la simulation */
@@ -40,6 +48,9 @@ typedef struct {
     Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
     int          jeton;
     int          need[4];
+    Pas          histo[MAX_PAS];
+    int          nb_pas;
+    int          en_recul;
 } Vehicule;
 
 
@@ -61,5 +72,7 @@ int charger_textures(SDL_Renderer *renderer);
 
 //fonction d'affichage de la voiture
 void affiche_voiture(SDL_Renderer *renderer, Vehicule *v );
+
+int deplacer_voiture_recul(Vehicule *v);
 
 #endif

@@ -88,6 +88,8 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
     v.dernier_deplacement = SDL_GetTicks();
     v.etat = ROULE;
     v.jeton = 0;
+    v.nb_pas = 0;
+    v.en_recul = 0;
  
     switch (type)
     {
@@ -198,6 +200,15 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
 
 void deplacer_voiture(Vehicule *v)
 {
+
+    if ((*v).nb_pas < MAX_PAS)
+    {
+        (*v).histo[(*v).nb_pas].ligne = (*v).ligne;
+        (*v).histo[(*v).nb_pas].colonne = (*v).colonne;
+        (*v).histo[(*v).nb_pas].direction = (*v).direction;
+        (*v).nb_pas++;
+    }
+
     switch ((*v).type)
     {
     /*=============================== ENTREE SUD ===============================*/
@@ -379,6 +390,20 @@ void deplacer_voiture(Vehicule *v)
     if((*v).ligne < 0 || (*v).ligne >= N || (*v).colonne < 0 || (*v).colonne >= N){
         (*v).actif = 0;
     }
+}
+
+int deplacer_voiture_recul(Vehicule *v)
+{
+    if ((*v).nb_pas == 0)
+    {
+        return 0;
+    }
+
+    (*v).nb_pas--;
+    (*v).ligne = (*v).histo[(*v).nb_pas].ligne;
+    (*v).colonne = (*v).histo[(*v).nb_pas].colonne;
+    (*v).direction = (*v).histo[(*v).nb_pas].direction;
+    return 1;
 }
 /*===================================================================================================================*/
 /*                                      FONCTION D'AFFICHAGE D'UNE VOITURE                                           */

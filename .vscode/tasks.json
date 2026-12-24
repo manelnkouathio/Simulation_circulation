@@ -15,6 +15,7 @@
                 "${workspaceFolder}/menu.c",
                 "${workspaceFolder}/solution1_semaphore.c",
                 "${workspaceFolder}/solution2_HoldAndWait.c",
+                "${workspaceFolder}/solution4_correction.c",
                 "${workspaceFolder}/detection_interblocage.c",
                 "-o",
                 "${workspaceFolder}/main",

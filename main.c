@@ -13,6 +13,7 @@
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
 #include "detection_interblocage.h"
+#include "solution4_correction.h"
 
 #define MAX_VEHICULES 20
 #define DUREE_TICKS 300
@@ -88,6 +89,7 @@ void reinitialiser_simulation(Vehicule tab[])
     }
     occupation_init();
     anneau_init();
+    correction_set_actif(0);
 
     //reinitialisation de dispo
     anneau_init2();
@@ -336,6 +338,7 @@ int main()
                 {
                     anneau_set_actif(1);
                      anneau_set_actif2(0);
+                     correction_set_actif(0);
                 } 
                 if (r == DESACTIVER_SOLUTION_1)
                 {
@@ -347,11 +350,22 @@ int main()
                 {
                     anneau_set_actif2(1);
                     anneau_set_actif(0);
+                    correction_set_actif(0);
                 } 
                 if (r == DESACTIVER_SOLUTION_2) 
                 {
                     anneau_set_actif2(0);
                     anneau_set_actif(0);
+                }
+                if (r == ACTIVER_SOLUTION_4)
+                {
+                    correction_set_actif(1);
+                    anneau_set_actif2(0);
+                    anneau_set_actif(0);
+                }
+                if (r == DESACTIVER_SOLUTION_4)
+                {
+                    correction_set_actif(0);
                 }
             }
                
@@ -369,6 +383,12 @@ int main()
                 if (Vehicules[i].actif) {
                     tenter_deplacement(Vehicules, i);
                 }
+            }
+
+            //Correction après les tentatives de déplacement
+            if (correction_est_actif())
+            {
+                appliquer_correction(Vehicules, MAX_VEHICULES);
             }
 
              if(isLancement){

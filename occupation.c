@@ -96,6 +96,13 @@ int tenter_deplacement(Vehicule tab[], int i)
     //initialisation du véhicules test
     Vehicule *v = &tab[i];
 
+    //Faire sauter un tick a un véhicule qui vient de reculer
+    if ((*v).en_recul > 0)
+    {
+        (*v).en_recul--;
+        return 0;
+    }
+
     //initialisation de la prochaine case de la voiture
     Vehicule suivant = *v;
     deplacer_voiture(&suivant);

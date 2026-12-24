@@ -2,6 +2,7 @@
 #define OCCUPATION_H
 
 #include "voiture.h"
+#include "detection_interblocage.h"
 
 //FONCTION D'INITIALISATION DES CASES
 void occupation_init(void);
