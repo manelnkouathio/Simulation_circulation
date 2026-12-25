@@ -7,30 +7,53 @@
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
 
-//variable d'activation de la solution
-static int solution_active = 0;
+//variable indiquant qu'une demande de correction a ete faite
+static int correction_demandee = 0;
+
+//variable indiquant qu'une correction est en cours
+static int correction_en_cours = 0;
 
 //variable d'intialisation de la victime contenant l'indice de la victime
 static int victime = -1;
 
 /*===================================================================================================================*/
-/*                                       FONCTION D'ACTIVATION DE LA SOLUTION                                        */
+/*                                  FONCTIONS DE DEMANDE DE LA CORRECTION                                            */
 /*===================================================================================================================*/
 
-void correction_set_actif(int actif)
+void demander_correction(void)
 {
-    solution_active = actif;
-    victime = -1;
-
+    if (!correction_en_cours)
+    {
+        correction_demandee = 1;
+    }
 }
 
-/*===================================================================================================================*/
-/*                                      FONCTION DE VERIFICATION DE LA SOLUTION                                      */
-/*===================================================================================================================*/
-
-int correction_est_actif(void)
+void reinitialiser_correction(void)
 {
-    return solution_active;
+    correction_demandee = 0;
+    correction_en_cours = 0;
+    victime = -1;
+}
+
+int appliquer_correction_si_demandee(Vehicule tab[], int nb_vehicules)
+{
+    if (!correction_en_cours)
+    {
+        if (!correction_demandee) return 0;
+        correction_demandee = 0;
+        correction_en_cours = 1;
+        victime = -1;
+    }
+
+    int resultat = appliquer_correction(tab, nb_vehicules);
+
+    //Fin de la correction si aucune victime n'a ete trouvee ou si elle est sortie
+    if (victime < 0)
+    {
+        correction_en_cours = 0;
+    }
+
+    return resultat;
 }
 
 /*===================================================================================================================*/
@@ -128,7 +151,7 @@ int est_dans_carrefour(int colonne, int ligne)
 
 int correction_autorise(int i, const Vehicule *v, int colonne, int ligne)
 {
-    if (victime < 0) return 1;
+    if (!correction_en_cours || victime < 0) return 1;
 
     if (i == victime) return 0;
 
@@ -145,7 +168,7 @@ int appliquer_correction(Vehicule tab[], int nb_vehicules)
     int chaine[MAX_VEHICULES];
     int longueur = 0;
 
-    if (!solution_active) return 0;
+    if (!correction_en_cours) return 0;
 
     //choisir une victime
 

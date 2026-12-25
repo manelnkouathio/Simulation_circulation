@@ -3,9 +3,14 @@
 
 #include "voiture.h"
 
-//fonction permettant l'activation et la désactivation de la solution
-void correction_set_actif(int actif);
-int correction_est_actif(void);
+//Demande une correction pour le prochain tick
+void demander_correction(void);
+
+//Execute la correction uniquement si une demande est en attente
+int appliquer_correction_si_demandee(Vehicule tab[], int nb_vehicules);
+
+//Annule une demande ou une correction en cours (utile pour REPLAY)
+void reinitialiser_correction(void);
 
 //fonction d'application de l'interblocage
 int appliquer_correction(Vehicule tab[], int nb_vehicules);

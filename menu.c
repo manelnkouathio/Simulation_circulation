@@ -55,8 +55,7 @@ static SDL_Rect btn_activerSol_2 = {840, 570, 150, 45};
 static SDL_Rect btn_desactiverSol_2 = {1020, 570, 160, 45};
 
 //Creation des boutons de la solution 4
-static SDL_Rect btn_activerSol_4 = {840, 742, 150, 45};
-static SDL_Rect btn_desactiverSol_4 = {1020, 742, 160, 45};
+static SDL_Rect btn_correction_4 = {840, 742, 320, 45};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -173,9 +172,7 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_desactiverSol_1)) return DESACTIVER_SOLUTION_1;
     if (SDL_PointInRect(&p, &btn_activerSol_2)) return ACTIVER_SOLUTION_2;
     if (SDL_PointInRect(&p, &btn_desactiverSol_2)) return DESACTIVER_SOLUTION_2;
-    if (SDL_PointInRect(&p, &btn_activerSol_4)) return ACTIVER_SOLUTION_4;
-    if (SDL_PointInRect(&p, &btn_desactiverSol_4)) return DESACTIVER_SOLUTION_4;
-    
+    if (SDL_PointInRect(&p, &btn_correction_4)) return DECLENCHER_CORRECTION;
     return -1;
 }
 
@@ -227,7 +224,7 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     if (surf4 == NULL) return;
 
     //affichage du titre STATEGIE 4
-    SDL_Surface *surf7 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 3 : CORRECTION", blanc);
+    SDL_Surface *surf7 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 4 : CORRECTION", blanc);
     if (surf7 == NULL) return;
 
     //Creation de la texture d'affichage pour le titre
@@ -299,12 +296,11 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     dessiner_bouton(renderer, &btn_desactiverSol_2, "DESACTIVER", jaune);
 
     //creation du boutton d'activation et de désactivation de la solution 4
-    dessiner_bouton(renderer, &btn_activerSol_4, "ACTIVER", rouge);
-    dessiner_bouton(renderer, &btn_desactiverSol_4, "DESACTIVER", jaune);
+    dessiner_bouton(renderer, &btn_correction_4, "CORRIGER", rouge);
 
     //affichage des messages de prevention
     char prevention[32];
-    if(!anneau_est_actif() && !anneau_est_actif2() && !correction_est_actif())
+    if(!anneau_est_actif() && !anneau_est_actif2())
     {
         snprintf(prevention, sizeof(prevention), "SOLUTION DESACTIVER");
     }
@@ -316,9 +312,6 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
         if(anneau_est_actif()){
             snprintf(prevention, sizeof(prevention), "SOLUTION 1 ACTIVER");
         }   
-        if(correction_est_actif()) {
-            snprintf(prevention, sizeof(prevention), "SOLUTION 4 ACITVER");
-        }
     }
     
     SDL_Surface *pop = TTF_RenderUTF8_Blended(police_solution, prevention, jaune);

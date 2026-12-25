@@ -4,6 +4,7 @@
 #include<math.h>
 #include <SDL2/SDL_image.h>
 #include <time.h>
+#include <unistd.h>
 
 //importation des différents fichiers
 #include "interface.h"
@@ -88,7 +89,7 @@ void reinitialiser_simulation(Vehicule tab[])
     }
     occupation_init();
     anneau_init();
-    correction_set_actif(0);
+    reinitialiser_correction();
 
     //reinitialisation de dispo
     anneau_init2();
@@ -337,7 +338,7 @@ int main()
                 {
                     anneau_set_actif(1);
                      anneau_set_actif2(0);
-                     correction_set_actif(0);
+                     reinitialiser_correction();
                 } 
                 if (r == DESACTIVER_SOLUTION_1)
                 {
@@ -349,22 +350,18 @@ int main()
                 {
                     anneau_set_actif2(1);
                     anneau_set_actif(0);
-                    correction_set_actif(0);
+                    reinitialiser_correction();
                 } 
                 if (r == DESACTIVER_SOLUTION_2) 
                 {
                     anneau_set_actif2(0);
                     anneau_set_actif(0);
                 }
-                if (r == ACTIVER_SOLUTION_4)
+                if (r == DECLENCHER_CORRECTION)
                 {
-                    correction_set_actif(1);
                     anneau_set_actif2(0);
                     anneau_set_actif(0);
-                }
-                if (r == DESACTIVER_SOLUTION_4)
-                {
-                    correction_set_actif(0);
+                    demander_correction();
                 }
             }
                
@@ -385,10 +382,7 @@ int main()
             }
 
             //Correction après les tentatives de déplacement
-            if (correction_est_actif())
-            {
-                appliquer_correction(Vehicules, MAX_VEHICULES);
-            }
+            appliquer_correction_si_demandee(Vehicules, MAX_VEHICULES);
 
             //Generation alléatoire d'un véhicules
              if(isLancement){
