@@ -8,6 +8,8 @@
 #define NB_TYPES 16
 #define MAX_PAS 32
 
+#define MAX_VEHICULES 20
+
 
 /*===================================================================================================================*/
 /*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */

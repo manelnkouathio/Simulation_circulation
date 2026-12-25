@@ -10,6 +10,7 @@
 #include "occupation.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
+#include "solution4_correction.h"
 
 static int occupation[N][N];
 
@@ -96,17 +97,18 @@ int tenter_deplacement(Vehicule tab[], int i)
     //initialisation du véhicules test
     Vehicule *v = &tab[i];
 
-    //Faire sauter un tick a un véhicule qui vient de reculer
-    if ((*v).en_recul > 0)
-    {
-        (*v).en_recul--;
-        return 0;
-    }
+    
 
     //initialisation de la prochaine case de la voiture
     Vehicule suivant = *v;
     deplacer_voiture(&suivant);
 
+    //Faire sauter un tick a un véhicule qui vient de reculer
+    if(!correction_autorise(i, v, suivant.colonne, suivant.ligne)) {
+        (*v).etat = ARRET;
+        return 0;
+    }
+    
     //fonction de désactivation de la voiture si il sort de la grille
     if (!suivant.actif) {
         occupation_liberer((*v).colonne, (*v).ligne);

@@ -7,8 +7,11 @@
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
 
-
+//variable d'activation de la solution
 static int solution_active = 0;
+
+//variable d'intialisation de la victime contenant l'indice de la victime
+static int victime = -1;
 
 /*===================================================================================================================*/
 /*                                       FONCTION D'ACTIVATION DE LA SOLUTION                                        */
@@ -17,6 +20,8 @@ static int solution_active = 0;
 void correction_set_actif(int actif)
 {
     solution_active = actif;
+    victime = -1;
+
 }
 
 /*===================================================================================================================*/
@@ -29,62 +34,157 @@ int correction_est_actif(void)
 }
 
 /*===================================================================================================================*/
-/*                                      FONCTION D'ACTION EN CAS D'INTERBLOCAGE                                      */
+/*                               FONCTION DE CONSTRUCTION DE LA CHAINE DE VEHICULE                                   */
 /*===================================================================================================================*/
 
-static int est_dans_carrefour(int colonne, int ligne)
+int construire_chaine(Vehicule tab[], int nb_vehicules, int victime, int chaine[], int *longueur)
+{
+    
+    //tableau de véhicule déjà occupé
+    int vus[MAX_VEHICULES] = {0};
+
+    //variable contenant l'indice de la victime
+    int courant = victime;
+
+    //variable contenant le nombre de véhicule de la chaine
+    int n = 0;
+
+    while (1)
+    {
+
+        //Vérification si le céhicule et bien valide
+        if (courant < 0 || courant >= nb_vehicules) return 0;
+        if (vus[courant]) return 0;
+        if (!tab[courant].actif) return 0;
+        if (tab[courant].nb_pas <= 0) return 0;
+
+        //Ajout du véhicule dans la chaine
+        vus[courant] = 1;
+        chaine[n++] = courant;
+
+        //Recuperation de la dernière position occupé par le véhicule d'indice courant
+        Pas precedent = tab[courant].histo[tab[courant].nb_pas - 1];
+        
+        //Vérification de la validité des coordonnées des cases
+        if (precedent.colonne < 0 || precedent.colonne >= N || precedent.ligne < 0 || precedent.ligne >= N)
+            return 0;
+        
+        //Verification de celui qui occupe la dernière case
+        int occupant = occupation_vehicule(precedent.colonne, precedent.ligne);
+
+        //Cas ou la case précedente est libre, 
+        if (occupant == -1)
+        {
+            *longueur = n;
+            return 1; 
+        }
+
+        //Cas ou la case précedente est occupé
+        courant = occupant;
+    }
+}
+
+/*===================================================================================================================*/
+/*                                  FONCTION D'APPLICATION DU RECUL dE LA CHAINE                                     */
+/*===================================================================================================================*/
+
+void appliquer_recul_chaine(Vehicule tab[], const int chaine[], int longueur)
+{
+    //on parcour la chaine de véhicule par l'arrière  pour déplacer les derniers véhicules ainsi de suite
+    for (int k = longueur - 1; k >= 0; k--)
+    {
+        //Recuperation du dernier véhicules
+        int idx = chaine[k];
+        Vehicule *v = &tab[idx];
+
+        //Sauvegarde de l'ancienne position
+        int ancienne_col = (*v).colonne;
+        int ancienne_lig = (*v).ligne;
+
+        //Effectuer le recul
+        if (!deplacer_voiture_recul(v)) continue;
+
+        //Acutalisation de la grille
+        occupation_liberer(ancienne_col, ancienne_lig);
+        occupation_placer((*v).colonne, (*v).ligne, idx);
+
+        (*v).etat = RECUL;
+        (*v).en_recul = 1;
+    }
+}
+
+/*===================================================================================================================*/
+/*                            FONCTION DE VERIFICATION S'IL EST DANS LE ROND POINT                                   */
+/*===================================================================================================================*/
+
+int est_dans_carrefour(int colonne, int ligne)
 {
     return colonne >= 4 && colonne < 6 && ligne >=4 && ligne < 6; 
 }
 
+/*===================================================================================================================*/
+/*                                  FONCTION D'AUTORISATION DE LA CORRECTION                                         */
+/*===================================================================================================================*/
+
+int correction_autorise(int i, const Vehicule *v, int colonne, int ligne)
+{
+    if (victime < 0) return 1;
+
+    if (i == victime) return 0;
+
+    //refuser toute nouvelle entrée au centre
+    return est_dans_carrefour((*v).colonne, (*v).ligne) || !est_dans_carrefour(colonne, ligne);
+}
+
+/*===================================================================================================================*/
+/*                                  FONCTION D'APPLICATION DE LA CORRECTION                                          */
+/*===================================================================================================================*/
+
 int appliquer_correction(Vehicule tab[], int nb_vehicules)
 {
+    int chaine[MAX_VEHICULES];
+    int longueur = 0;
+
     if (!solution_active) return 0;
 
-    //Sorti de la boucle si une solution est actfi
-    if (anneau_est_actif2() || anneau_est_actif()) return 0;
+    //choisir une victime
 
-    if (!detecter_interblocage(tab, nb_vehicules)) return 0;
-
-    for (int i = 0; i < nb_vehicules; i++)
+    if (victime < 0) 
     {
-        Vehicule *v = &tab[i];
+        if (!detecter_interblocage(tab, nb_vehicules)) return 0;
 
-        //On ignore les véhicules qui ne sont plus actifs
-        if (!(*v).actif) continue;
-        if (!est_dans_carrefour((*v).colonne, (*v).ligne)) continue;
-        if ((*v).en_recul > 0) continue;
-        if ((*v).nb_pas <= 0) continue;
+        //Recherche d'un véhicule candidat
+        for (int i = 0; i < nb_vehicules; i++) {
 
-        //Verifie que le véhicule est réellement bloqué
-        Vehicule suivant = *v;
-        deplacer_voiture(&suivant);
+            if (tab[i].actif && est_dans_carrefour(tab[i].colonne, tab[i].ligne) && construire_chaine(tab, nb_vehicules, i, chaine, &longueur)) 
+            {
+                victime = i;
+                appliquer_recul_chaine(tab, chaine, longueur);
+                return 1;
+            }
+        }
+        return 0;
+    }
 
-        if (!suivant.actif) continue;
-        if (occupation_case_libre(suivant.colonne, suivant.ligne)) continue;
-
-        //Recupère la case précédente depuis l'historique
-        Pas precedent = (*v).histo[(*v).nb_pas - 1];
-
-        if (precedent.colonne < 0 || precedent.colonne >=N || precedent.ligne < 0 || precedent.ligne >= N) continue;
-
-        if (!occupation_case_libre(precedent.colonne, precedent.ligne)) continue;
-
-        int ancienne_col = (*v).colonne;
-        int ancienne_lig = (*v).ligne;
-
-        if(!deplacer_voiture_recul(v)) continue;
-
-        //Mise à jour atomique de la grille d'occupatin
-        occupation_liberer(ancienne_col, ancienne_lig);
-        occupation_placer((*v).colonne, (*v).ligne, i);
-
-        (*v).etat = RECUL;
-        (*v).en_recul = 1;
-
-        // Un seul véhicule recule par détection
+    //continue à reculer jusqu'à sortir du centre
+    if (est_dans_carrefour(tab[victime].colonne, tab[victime].ligne)) 
+    {
+        if (!construire_chaine(tab, nb_vehicules, victime, chaine, &longueur)) 
+        {
+            //rendre impossible 
+            victime = -1;   
+            return 0;
+        }
+        appliquer_recul_chaine(tab, chaine, longueur);
         return 1;
     }
 
+    // attendre que le centre soit vide
+    for (int i = 0; i < nb_vehicules; i++)
+    {
+        if (tab[i].actif && est_dans_carrefour(tab[i].colonne, tab[i].ligne)) return 0;
+  
+    }
+    victime = -1;
     return 0;
 }

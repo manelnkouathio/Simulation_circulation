@@ -15,7 +15,6 @@
 #include "detection_interblocage.h"
 #include "solution4_correction.h"
 
-#define MAX_VEHICULES 20
 #define DUREE_TICKS 300
 
 //Variable de test sur la fonction lancement :
@@ -371,7 +370,6 @@ int main()
                
         }          
 
-        
         Uint32 duree = 1100 - vitesse * 100;
 
     //Fonction de déplacement de la machine
@@ -379,6 +377,7 @@ int main()
         if(SDL_GetTicks() - dernier_tick >= duree) {
             dernier_tick = SDL_GetTicks();
 
+            //Faire avancer les véhicules si possible
             for (int i = 0; i < MAX_VEHICULES; i++) {
                 if (Vehicules[i].actif) {
                     tenter_deplacement(Vehicules, i);
@@ -391,6 +390,7 @@ int main()
                 appliquer_correction(Vehicules, MAX_VEHICULES);
             }
 
+            //Generation alléatoire d'un véhicules
              if(isLancement){
                 for (int i = rand() % 3; i >= 0; i--)
                     generation_voiture(Vehicules);
@@ -411,8 +411,8 @@ int main()
             }
         }
 
+        //Apell de détection de l'interblocage
         interblocage_detecte = detecter_interblocage(Vehicules, MAX_VEHICULES);
-
 
         //Fonction d'affichage du menu
         menu_afficher(renderer, vitesse, interblocage_detecte);
