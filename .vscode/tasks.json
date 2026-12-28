@@ -13,6 +13,7 @@
                 "${workspaceFolder}/occupation.c",
                 "${workspaceFolder}/voiture.c",
                 "${workspaceFolder}/menu.c",
+                "${workspaceFolder}/thread_vehicule.c",
                 "${workspaceFolder}/solution1_semaphore.c",
                 "${workspaceFolder}/solution2_HoldAndWait.c",
                 "${workspaceFolder}/solution3_banquier.c",
@@ -24,7 +25,8 @@
                 "-lSDL2",
                 "-lSDL2_image",
                 "-lSDL2_ttf",
-                "-lm"
+                "-lm",
+                "-pthread"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
