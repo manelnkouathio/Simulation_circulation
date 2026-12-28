@@ -13,6 +13,7 @@
 #include "menu.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
+#include "solution3_banquier.h"
 #include "solution4_correction.h"
 
 //variable d'affichage de l'interblocage
@@ -42,20 +43,24 @@ static SDL_Rect zone_vitesse = {910, 250, 180, 45};
 static SDL_Rect btn_plus = {1100, 250, 60, 45};
 
 //creation du boutons de l'interblocage
-static SDL_Rect btn_interblocage_1 = {820, 360, 110, 45};
-static SDL_Rect btn_interblocage_2 = {950, 360, 110, 45};
-static SDL_Rect btn_interblocage_3 = {1080, 360, 110, 45};
+static SDL_Rect btn_interblocage_1 = {820, 338, 110, 45};
+static SDL_Rect btn_interblocage_2 = {950, 338, 110, 45};
+static SDL_Rect btn_interblocage_3 = {1080, 338, 110, 45};
 
 //Creation des boutons de la solution 1
-static SDL_Rect btn_activerSol_1 = {840, 470, 150, 45};
-static SDL_Rect btn_desactiverSol_1 = {1020, 470, 160, 45};
+static SDL_Rect btn_activerSol_1 = {840, 432, 150, 45};
+static SDL_Rect btn_desactiverSol_1 = {1020, 432, 160, 45};
 
 //Creation des boutons de la solution 2
-static SDL_Rect btn_activerSol_2 = {840, 570, 150, 45};
-static SDL_Rect btn_desactiverSol_2 = {1020, 570, 160, 45};
+static SDL_Rect btn_activerSol_2 = {840, 527, 150, 45};
+static SDL_Rect btn_desactiverSol_2 = {1020, 527, 160, 45};
+
+//Creation des boutons de la solution 3
+static SDL_Rect btn_activerSol_3 = {840, 622, 150, 45};
+static SDL_Rect btn_desactiverSol_3 = {1020, 622, 160, 45};
 
 //Creation des boutons de la solution 4
-static SDL_Rect btn_correction_4 = {840, 742, 320, 45};
+static SDL_Rect btn_correction_4 = {840, 717, 320, 45};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -73,7 +78,7 @@ int menu_init(void)
     //Ceation de la police d'ecriture
     police_titre = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 40);
     police_bouton  = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20);
-    police_solution = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 27);
+    police_solution = TTF_OpenFont("/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf", 24);
 
     if (police_titre == NULL)
     {
@@ -172,6 +177,8 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_desactiverSol_1)) return DESACTIVER_SOLUTION_1;
     if (SDL_PointInRect(&p, &btn_activerSol_2)) return ACTIVER_SOLUTION_2;
     if (SDL_PointInRect(&p, &btn_desactiverSol_2)) return DESACTIVER_SOLUTION_2;
+    if (SDL_PointInRect(&p, &btn_activerSol_3)) return ACTIVER_SOLUTION_3;
+    if (SDL_PointInRect(&p, &btn_desactiverSol_3)) return DESACTIVER_SOLUTION_3;
     if (SDL_PointInRect(&p, &btn_correction_4)) return DECLENCHER_CORRECTION;
     return -1;
 }
@@ -223,6 +230,10 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_Surface *surf4 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 2 : HOLD AND WAIT", blanc);
     if (surf4 == NULL) return;
 
+    //affichage du titre STATEGIE 2
+    SDL_Surface *surf8 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 3 : BANQUIER ADAPTE", blanc);
+    if (surf8 == NULL) return;
+
     //affichage du titre STATEGIE 4
     SDL_Surface *surf7 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 4 : CORRECTION", blanc);
     if (surf7 == NULL) return;
@@ -234,17 +245,22 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //Creation de la texture d'affichage de la statégie 1
     SDL_Texture *tex3 = SDL_CreateTextureFromSurface(renderer, surf3);
-    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 420, (*surf3).w, (*surf3).h };
+    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 400, (*surf3).w, (*surf3).h };
     SDL_RenderCopy(renderer, tex3, NULL, &dest3);
 
     //Creation de la texture d'affichage de la statégie 2
     SDL_Texture *tex4 = SDL_CreateTextureFromSurface(renderer, surf4);
-    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 530, (*surf4).w, (*surf4).h };
+    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 495, (*surf4).w, (*surf4).h };
     SDL_RenderCopy(renderer, tex4, NULL, &dest4);
+
+    //Creation de la texture d'affichage de la statégie 3
+    SDL_Texture *tex8 = SDL_CreateTextureFromSurface(renderer, surf8);
+    SDL_Rect dest8 = { MENU_X + (MENU_L - (*surf8).w) / 2, 590, (*surf8).w, (*surf8).h };
+    SDL_RenderCopy(renderer, tex8, NULL, &dest8);
 
     //Creation de la texture d'affichage de la statégie 4
     SDL_Texture *tex7 = SDL_CreateTextureFromSurface(renderer, surf7);
-    SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 700, (*surf7).w, (*surf7).h };
+    SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 685, (*surf7).w, (*surf7).h };
     SDL_RenderCopy(renderer, tex7, NULL, &dest7);
 
     //Creation de la texture d'affichage pour l'interblocage
@@ -261,6 +277,8 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_FreeSurface(surf3);
     SDL_DestroyTexture(tex4);
     SDL_FreeSurface(surf4);
+    SDL_DestroyTexture(tex8);
+    SDL_FreeSurface(surf8);
     SDL_DestroyTexture(tex7);
     SDL_FreeSurface(surf7);
 
@@ -295,23 +313,30 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     dessiner_bouton(renderer, &btn_activerSol_2, "ACTIVER", rouge);
     dessiner_bouton(renderer, &btn_desactiverSol_2, "DESACTIVER", jaune);
 
+    //creation du boutton d'activation et de désactivation de la solution 2
+    dessiner_bouton(renderer, &btn_activerSol_3, "ACTIVER", rouge);
+    dessiner_bouton(renderer, &btn_desactiverSol_3, "DESACTIVER", jaune);
+
     //creation du boutton d'activation et de désactivation de la solution 4
     dessiner_bouton(renderer, &btn_correction_4, "CORRIGER", rouge);
 
     //affichage des messages de prevention
     char prevention[32];
-    if(!anneau_est_actif() && !anneau_est_actif2())
+    if(!anneau_est_actif() && !anneau_est_actif2() && !banquier_est_actif())
     {
         snprintf(prevention, sizeof(prevention), "SOLUTION DESACTIVER");
     }
+    else if(banquier_est_actif())
+    {
+        snprintf(prevention, sizeof(prevention), "SOLUTION 3 ACTIVER");
+    }
+    else if(anneau_est_actif2())
+    {
+        snprintf(prevention, sizeof(prevention), "SOLUTION 2 ACTIVER");
+    }
     else
     {
-        if(anneau_est_actif2()){
-            snprintf(prevention, sizeof(prevention), "SOLUTION 2 ACTIVER");
-        }
-        if(anneau_est_actif()){
-            snprintf(prevention, sizeof(prevention), "SOLUTION 1 ACTIVER");
-        }   
+        snprintf(prevention, sizeof(prevention), "SOLUTION 1 ACTIVER");
     }
     
     SDL_Surface *pop = TTF_RenderUTF8_Blended(police_solution, prevention, jaune);

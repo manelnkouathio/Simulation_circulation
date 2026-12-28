@@ -10,6 +10,7 @@
 #include "occupation.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
+#include "solution3_banquier.h"
 #include "solution4_correction.h"
 
 static int occupation[N][N];
@@ -131,6 +132,12 @@ int tenter_deplacement(Vehicule tab[], int i)
 
     //Solution 2 HOLD AND WAIT
     if(!anneau_entrer2(v, suivant.colonne, suivant.ligne)) {
+        (*v).etat = ARRET;
+        return 0;
+    }
+
+    if (!banquier_autorise(tab, i, &suivant)) 
+    {
         (*v).etat = ARRET;
         return 0;
     }

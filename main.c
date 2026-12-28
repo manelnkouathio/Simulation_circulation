@@ -13,6 +13,7 @@
 #include "occupation.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
+#include "solution3_banquier.h"
 #include "detection_interblocage.h"
 #include "solution4_correction.h"
 
@@ -339,21 +340,38 @@ int main()
                     anneau_set_actif(1);
                      anneau_set_actif2(0);
                      reinitialiser_correction();
+                     banquier_set_actif(0);
                 } 
                 if (r == DESACTIVER_SOLUTION_1)
                 {
                     anneau_set_actif(0);
                     anneau_set_actif2(0);
+                    banquier_set_actif(0);
                 } 
 
                 if (r == ACTIVER_SOLUTION_2)
                 {
                     anneau_set_actif2(1);
                     anneau_set_actif(0);
+                    banquier_set_actif(0);
                     reinitialiser_correction();
                 } 
                 if (r == DESACTIVER_SOLUTION_2) 
                 {
+                    anneau_set_actif2(0);
+                    anneau_set_actif(0);
+                    banquier_set_actif(0);
+                }
+                if (r == ACTIVER_SOLUTION_3)
+                {
+                    banquier_set_actif(1);
+                    anneau_set_actif2(0);
+                    anneau_set_actif(0);
+                    reinitialiser_correction();
+                } 
+                if (r == DESACTIVER_SOLUTION_3) 
+                {
+                    banquier_set_actif(0);
                     anneau_set_actif2(0);
                     anneau_set_actif(0);
                 }
@@ -362,6 +380,7 @@ int main()
                     anneau_set_actif2(0);
                     anneau_set_actif(0);
                     demander_correction();
+                    
                 }
             }
                
