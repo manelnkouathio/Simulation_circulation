@@ -1,11 +1,13 @@
-#include <stdio.h>
-#include <stdlib.h>
+/*
+    solution4_correction.c
+    Implementation de la solution 4 (correction d'interblocage) :
+    selectionne une victime dans le carrefour et fait reculer la chaine de vehicules
+    bloquee derriere elle jusqu'a degager le carrefour.
+*/
 
-#include <SDL2/SDL.h>
 #include "solution4_correction.h"
 #include "occupation.h"
 #include "solution1_semaphore.h"
-#include "solution2_HoldAndWait.h"
 
 //variable indiquant qu'une demande de correction a ete faite
 static int correction_demandee = 0;
@@ -17,7 +19,7 @@ static int correction_en_cours = 0;
 static int victime = -1;
 
 /*===================================================================================================================*/
-/*                                  FONCTIONS DE DEMANDE DE LA CORRECTION                                            */
+/*                                   FONCTION DE DEMANDE DE LA CORRECTION                                            */
 /*===================================================================================================================*/
 
 void demander_correction(void)
@@ -28,15 +30,25 @@ void demander_correction(void)
     }
 }
 
+/*===================================================================================================================*/
+/*                                FONCTION DE REINITIALISATION DE LA CORRECTION                                      */
+/*===================================================================================================================*/
+
 void reinitialiser_correction(void)
 {
+    //remet a zero les drapeaux de correction et oublie la victime
     correction_demandee = 0;
     correction_en_cours = 0;
     victime = -1;
 }
 
+/*===================================================================================================================*/
+/*                             FONCTION D'EXECUTION CONDITIONNELLE DE LA CORRECTION                                  */
+/*===================================================================================================================*/
+
 int appliquer_correction_si_demandee(Vehicule tab[], int nb_vehicules)
 {
+    //demarre une nouvelle correction si une demande est en attente
     if (!correction_en_cours)
     {
         if (!correction_demandee) return 0;
@@ -132,17 +144,7 @@ void appliquer_recul_chaine(Vehicule tab[], const int chaine[], int longueur)
         occupation_placer((*v).colonne, (*v).ligne, idx);
 
         (*v).etat = RECUL;
-        (*v).en_recul = 1;
     }
-}
-
-/*===================================================================================================================*/
-/*                            FONCTION DE VERIFICATION S'IL EST DANS LE ROND POINT                                   */
-/*===================================================================================================================*/
-
-int est_dans_carrefour(int colonne, int ligne)
-{
-    return colonne >= 4 && colonne < 6 && ligne >=4 && ligne < 6; 
 }
 
 /*===================================================================================================================*/
@@ -151,12 +153,14 @@ int est_dans_carrefour(int colonne, int ligne)
 
 int correction_autorise(int i, const Vehicule *v, int colonne, int ligne)
 {
+    //si aucune correction n'est active, tout deplacement est autorise
     if (!correction_en_cours || victime < 0) return 1;
 
+    //bloque l'avancement du vehicule victime pendant son recul
     if (i == victime) return 0;
 
     //refuser toute nouvelle entrée au centre
-    return est_dans_carrefour((*v).colonne, (*v).ligne) || !est_dans_carrefour(colonne, ligne);
+    return anneau_contient((*v).colonne, (*v).ligne) || !anneau_contient(colonne, ligne);
 }
 
 /*===================================================================================================================*/
@@ -179,7 +183,7 @@ int appliquer_correction(Vehicule tab[], int nb_vehicules)
         //Recherche d'un véhicule candidat
         for (int i = 0; i < nb_vehicules; i++) {
 
-            if (tab[i].actif && est_dans_carrefour(tab[i].colonne, tab[i].ligne) && construire_chaine(tab, nb_vehicules, i, chaine, &longueur)) 
+            if (tab[i].actif && anneau_contient(tab[i].colonne, tab[i].ligne) && construire_chaine(tab, nb_vehicules, i, chaine, &longueur)) 
             {
                 victime = i;
                 appliquer_recul_chaine(tab, chaine, longueur);
@@ -190,7 +194,7 @@ int appliquer_correction(Vehicule tab[], int nb_vehicules)
     }
 
     //continue à reculer jusqu'à sortir du centre
-    if (est_dans_carrefour(tab[victime].colonne, tab[victime].ligne)) 
+    if (anneau_contient(tab[victime].colonne, tab[victime].ligne)) 
     {
         if (!construire_chaine(tab, nb_vehicules, victime, chaine, &longueur)) 
         {
@@ -205,7 +209,7 @@ int appliquer_correction(Vehicule tab[], int nb_vehicules)
     // attendre que le centre soit vide
     for (int i = 0; i < nb_vehicules; i++)
     {
-        if (tab[i].actif && est_dans_carrefour(tab[i].colonne, tab[i].ligne)) return 0;
+        if (tab[i].actif && anneau_contient(tab[i].colonne, tab[i].ligne)) return 0;
   
     }
     victime = -1;

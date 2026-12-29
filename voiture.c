@@ -1,23 +1,23 @@
-/* voiture.c
-    Ce code permet la création et le déplacement des voitures dans la simulation de circulation.
-    Creation des différentes textures des voitures et leur affichage à l'écran.
-
+/*
+    voiture.c
+    Ce code gere le chargement et la liberation des textures des vehicules,
+    leur creation avec leurs besoins en quadrants, leurs deplacements, le recul
+    via l'historique et leur affichage a l'ecran avec SDL2.
 */
 
-#include<stdio.h>
-#include<stdlib.h>
-
-#include<SDL2/SDL.h>
-#include<math.h>
-#include<SDL2/SDL_image.h>
+#include <stdio.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 #include "voiture.h"
 
 /*===================================================================================================================*/
 /*                                            CHARGEMENT DE LA TEXTURES                                              */
 /*===================================================================================================================*/
 
+//tableau des textures chargees par type de vehicule et par direction
 static SDL_Texture *textures[NB_TYPES][4];
 
+//noms des fichiers images associes a chaque type de vehicule
 static const char *nom[NB_TYPES] = {
     "voiture_01", "voiture_02", "voiture_03", "voiture_04",
     "voiture_05", "voiture_06", "voiture_07", "voiture_08",
@@ -25,6 +25,7 @@ static const char *nom[NB_TYPES] = {
     "voiture_13", "voiture_14", "voiture_15", "voiture_16"
 };
 
+//suffixes des fichiers images correspondant aux quatre directions
 static const char *direction_suffixe[4] = {"haut", "droite", "bas", "gauche"};
 
 /*===================================================================================================================*/
@@ -63,6 +64,7 @@ int charger_textures(SDL_Renderer *renderer)
 
 void liberer_textures(void)
 {
+    //detruit chaque texture SDL chargee en memoire
     for(int t = 0; t < NB_TYPES; t++){
         for(int d = 0; d < 4; d++){
             if(textures[t][d] != NULL){
@@ -76,7 +78,7 @@ void liberer_textures(void)
 /*                                    FONCTION DE CREATION DE LA VOITURE                                             */
 /*===================================================================================================================*/
 
-Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne, Uint32 delai)
+Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne)
 {
     Vehicule v;
     v.actif = 1;
@@ -84,13 +86,11 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
     v.direction = dir;
     v.colonne = colonne;
     v.ligne = ligne;
-    v.delai = delai;
-    v.dernier_deplacement = SDL_GetTicks();
     v.etat = ROULE;
     v.jeton = 0;
     v.nb_pas = 0;
-    v.en_recul = 0;
  
+    //initialisation des besoins en quadrants (need) selon le type de vehicule
     switch (type)
     {
         case VOITURE_01:
@@ -201,6 +201,7 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne,
 void deplacer_voiture(Vehicule *v)
 {
 
+    //sauvegarde de la position et de la direction actuelles dans l'historique pour le recul
     if ((*v).nb_pas < MAX_PAS)
     {
         (*v).histo[(*v).nb_pas].ligne = (*v).ligne;
@@ -392,13 +393,19 @@ void deplacer_voiture(Vehicule *v)
     }
 }
 
+/*===================================================================================================================*/
+/*                                        FONCTION DE RECUL DU VEHICULE                                              */
+/*===================================================================================================================*/
+
 int deplacer_voiture_recul(Vehicule *v)
 {
+    //impossible de reculer si l'historique est vide
     if ((*v).nb_pas == 0)
     {
         return 0;
     }
 
+    //restaure la derniere position et direction enregistrees dans l'historique
     (*v).nb_pas--;
     (*v).ligne = (*v).histo[(*v).nb_pas].ligne;
     (*v).colonne = (*v).histo[(*v).nb_pas].colonne;

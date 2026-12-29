@@ -7,14 +7,13 @@
 */
 
 
-#include<stdio.h>
-#include<stdlib.h>
-
-#include<SDL2/SDL.h>
-#include<math.h>
+#include <SDL2/SDL.h>
+#include <math.h>
 #include "interface.h"
 
-//Fonction de création du cercle principale
+/*===================================================================================================================*/
+/*                                      FONCTION DE CREATION DU CERCLE PRINCIPAL                                     */
+/*===================================================================================================================*/
 void fill_circle(SDL_Renderer *renderer, int cx, int cy, int radius) {
     for (int dy = -radius; dy <= radius; dy++) {
         int dx = (int)sqrt((double)(radius * radius - dy * dy));
@@ -77,7 +76,7 @@ void dessiner_terrain(SDL_Renderer *renderer){
     SDL_SetRenderDrawColor(renderer, 46, 204, 113, 255);
     fill_circle(renderer, CELL_SIZE * 5, CELL_SIZE * 5, 20);
 
-    //Creation du passage clouté
+    //Creation du passage clouté (cote nord)
     for (int i = 3; i<11; i++){
 
         SDL_Rect passage = {CELL_SIZE * 3 + i * CELL_SIZE/4 + 25, 3 * CELL_SIZE, CELL_SIZE/11, CELL_SIZE * 59/60 };
@@ -87,6 +86,7 @@ void dessiner_terrain(SDL_Renderer *renderer){
 
     }
 
+    //Creation du passage clouté (cote sud)
     for (int i = 3; i<11; i++){
 
         SDL_Rect passage = {CELL_SIZE * 3 + i * CELL_SIZE/4 + 25, 6 * CELL_SIZE, CELL_SIZE/11, CELL_SIZE * 59/60 };
@@ -96,6 +96,7 @@ void dessiner_terrain(SDL_Renderer *renderer){
 
     }
 
+    //Creation du passage clouté (cote est)
     for (int j = 3; j<11; j++){
 
         SDL_Rect passage = {6 * CELL_SIZE ,CELL_SIZE * 3 + j * CELL_SIZE/4 + 25, CELL_SIZE * 59/60 , CELL_SIZE/11};
@@ -105,6 +106,7 @@ void dessiner_terrain(SDL_Renderer *renderer){
 
     }
 
+    //Creation du passage clouté (cote ouest)
     for (int j = 3; j<11; j++){
 
         SDL_Rect passage = {3 * CELL_SIZE ,CELL_SIZE * 3 + j * CELL_SIZE/4 + 25, CELL_SIZE * 59/60 , CELL_SIZE/11};

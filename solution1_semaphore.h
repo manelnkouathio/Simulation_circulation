@@ -15,9 +15,6 @@ void anneau_init(void);
 //fonction de destruction de l'anneau
 void anneau_detruire(void);
 
-//fonction de retour du nombre de jetons disponible
-int anneau_jetons(void);
-
 //fonction d'activation de la solution
 void anneau_set_actif(int actif);
 

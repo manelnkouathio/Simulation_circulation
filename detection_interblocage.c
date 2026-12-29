@@ -1,4 +1,9 @@
-#include <stdio.h>
+/*
+    detection_interblocage.c
+    Ce code permet de gerer les matrices d'allocation, de requete et de disponibilite
+    du carrefour afin de detecter une situation d'interblocage et d'afficher l'etat des matrices.
+*/
+
 #include "detection_interblocage.h"
 
 //Matrice d'allocation
@@ -16,8 +21,9 @@ static int dispo[NB_QUADRANTS];
 /*                               Fonction d'initialisation des valeurs des cases                                     */
 /*===================================================================================================================*/
 
-static int quadrant_index(int colonne, int ligne)
+int quadrant_index(int colonne, int ligne)
 {
+    //correspondance entre les coordonnees du carrefour central et l'indice du quadrant
     if (colonne == 4 && ligne == 4) return 0;
     if (colonne == 5 && ligne == 4) return 1;
     if (colonne == 5 && ligne == 5) return 2;
@@ -32,6 +38,7 @@ static int quadrant_index(int colonne, int ligne)
 
 void etat_matrices_init(void)
 {
+    //reinitialise la disponibilite a 1 et les matrices d'allocation/requete a 0
     for (int i =0; i < NB_QUADRANTS; i++)
     {
         dispo[i] = 1;
@@ -81,8 +88,10 @@ void etat_matrices_maj(const Vehicule tab[], int nb_vehicules)
 
 int detecter_interblocage(const Vehicule tab[], int nb_vehicules)
 {
+    //actualisation des matrices selon la position courante des vehicules
     etat_matrices_maj(tab, nb_vehicules);
 
+    //compteur de quadrants actuellement occupes
     int nb_occupes = 0;
 
     for (int i = 0; i < NB_QUADRANTS; i++)
@@ -91,6 +100,7 @@ int detecter_interblocage(const Vehicule tab[], int nb_vehicules)
 
         nb_occupes++;
 
+        //verifie si le vehicule sur le quadrant i demande un quadrant j deja occupe
         int bloque = 0;
         for (int j = 0; j < NB_QUADRANTS; j++)
         {
@@ -110,19 +120,4 @@ int detecter_interblocage(const Vehicule tab[], int nb_vehicules)
 
     // Il y a interblocage seulement s'il y a des véhicules et qu'ils sont tous bloqués
     return (nb_occupes > 0);
-}
-
-/*===================================================================================================================*/
-/*                               FONCTION D'AFFICHAGE DES MATRICES DANS LE TERMINALE                                 */
-/*===================================================================================================================*/
-
-void etat_matrices_afficher(void)
-{
-    printf("Dispo = [%d %d %d %d]\n", dispo[0], dispo[1], dispo[2], dispo[3]);
-    printf("  A (Allocation)        Q (Requete)\n");
-    for (int i = 0; i < NB_QUADRANTS; i++) {
-        printf("[%d %d %d %d]           [%d %d %d %d]\n",
-               allocation[i][0], allocation[i][1], allocation[i][2], allocation[i][3],
-               requete[i][0],    requete[i][1],    requete[i][2],    requete[i][3]);
-    }
 }

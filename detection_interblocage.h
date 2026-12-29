@@ -5,6 +5,9 @@
 
 #define NB_QUADRANTS 4
 
+//fonction de correspondance entre une case du carrefour et son indice de quadrant
+int quadrant_index(int colonne, int ligne);
+
 //  FONCTION D'INITIALISATION DES MATRICES
 void etat_matrices_init(void);
 
@@ -13,8 +16,5 @@ void etat_matrices_maj(const Vehicule tab[], int nb_vehicules);
 
 // FONCTION DE DETECTION DE L'INTERBLOCAGE
 int detecter_interblocage(const Vehicule tab[], int nb_vehicules);
-
-//FONCTION D'AFFICHAGE DES MATRICES DANS LE TERMINALE
-void etat_matrices_afficher(void);
 
 #endif

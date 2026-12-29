@@ -1,7 +1,14 @@
+/*
+    main.c
+    Point d'entree principal de la simulation de circulation avec SDL2 et pthreads.
+    Il gere la fenetre, la boucle d'evenements, le lancement des scenarios d'interblocage,
+    l'activation des solutions et la synchronisation des threads vehicules.
+*/
+
+//Importation des bibliothèques
 #include <stdio.h>
 #include <stdlib.h>
 #include<SDL2/SDL.h>
-#include<math.h>
 #include <SDL2/SDL_image.h>
 #include <time.h>
 
@@ -17,11 +24,10 @@
 #include "detection_interblocage.h"
 #include "solution4_correction.h"
 
-#define DUREE_TICKS 300
-
 //Variable de test sur la fonction lancement :
 static int isLancement = 0;
 
+//structure contenant le contexte de la simulation
 typedef struct 
 {
     Vehicule *vehicules;
@@ -29,65 +35,77 @@ typedef struct
     int *tick;
 } ContexteSimulation;
 
+//tableau contenant les informations de gestion des threads
 static ThreadVehicule threads_vehicules[MAX_VEHICULES];
+
+//contexte commun transmis aux threads
 static ContexteSimulation contexte_simulation = {NULL, NULL, NULL};
 
 /*===================================================================================================================*/
-/*                                         FONCTION DE DEFINITION DES ETATS                                          */
+/*                                         FONCTION DE ROUTINE DES THREADS                                           */
 /*===================================================================================================================*/
-
-void definir_etat(Vehicule tab[], Etat etat)
-{
-    for (int i = 0; i < MAX_VEHICULES; i++) {
-        if (tab[i].actif) tab[i].etat = etat;
-    }
-}
-
-/*=====================================*/
 
 static void *routine_vehicule(ThreadVehicule *tv, void *contexte)
 {
+    //Recuperation du contexte
     ContexteSimulation *ctx = (ContexteSimulation *)contexte;
+
+    //memorise le dernier tick et l'indice du véhicule dans le tableau
     int i = (*tv).indice;
     int dernier_tick;
 
+    //on entre dans la section critique
     simulation_verrouiller();
 
+    //mémorisation de la valeur actuelle du tick
     dernier_tick = *ctx->tick;
 
+    //boucle principale du thread
     while (!(*tv).arret_demande)
     {
         while (!(*tv).arret_demande && (*ctx->etat_global != ROULE || *ctx->tick == dernier_tick))
         {
+            //le vehicule attend tant que le compteur n'a pas changé ou si l'état global est en arret
             simulation_attendre();
         }
 
+        //vérification de la demande d'arret
         if ((*tv).arret_demande)
         {
             break;
         }
 
-        if (!ctx->vehicules[i].actif)
+        //vérification de l'activité du véhicule
+        if (!(*ctx).vehicules[i].actif)
         {
             break;
         }
 
+        //mis à jour du tick
         dernier_tick = *ctx->tick;
 
+        //déplacement du tick
         tenter_deplacement((*ctx).vehicules, i);
 
-        if (!ctx->vehicules[i].actif)
+        //revérification de l'activité du véhicule
+        if (!(*ctx).vehicules[i].actif)
         {
             break;
         }
     }
 
+    //sortir de la section critique
     simulation_deverrouiller();
     return NULL;
 }
 
+/*===================================================================================================================*/
+/*                                            FONCTION D'ARRET DES THREADS                                           */
+/*===================================================================================================================*/
+
 static void arreter_tous_les_threads(void)
 {
+    //boucle de demande d'arret de chaque threads
     for (int i = 0; i < MAX_VEHICULES; i++)
     {
         if (threads_vehicules[i].lance)
@@ -96,6 +114,7 @@ static void arreter_tous_les_threads(void)
         }
     }
 
+    //boucle d'attente de la fin effectifs de chaque threads
     for (int i = 0; i < MAX_VEHICULES; i++)
     {
         if (threads_vehicules[i].lance)
@@ -105,8 +124,13 @@ static void arreter_tous_les_threads(void)
     }
 }
 
+/*===================================================================================================================*/
+/*                                    FONCTION DE RECOLTE DES THREADS TERMINER                                       */
+/*===================================================================================================================*/
+
 static void recolter_threads(void)
 {
+    //libere les emplacements des threads deja termines avec pthread_join
     for (int i = 0; i < MAX_VEHICULES; i++)
     {
         if (threads_vehicules[i].lance &&
@@ -124,35 +148,44 @@ static void recolter_threads(void)
 void ajouter_voiture(Vehicule tab[], TypeVehicule type, Direction dir, int colonne, int ligne)
 {
 
+    //recuperation des threads déjà terminée afin de recuperer leurs emplacements
     recolter_threads();
 
+    //on entre dans la section critique
     simulation_verrouiller();
 
+    //vérification de si la case de départ est libre
     if (!occupation_case_libre(colonne, ligne)) 
     {
         simulation_deverrouiller();
         return;
     }
 
-
+    //fonction de recherche d'un emplacement disponible ou aucun véhicule n'est actifs et aucun threads n'est lancé
     for (int i = 0; i < MAX_VEHICULES; i++) {
-                    if (!tab[i].actif && !threads_vehicules[i].lance) {
-                        tab[i] = voiture_creer(type, dir, colonne, ligne, DUREE_TICKS);
-                        occupation_placer(colonne, ligne, i);
+        if (!tab[i].actif && !threads_vehicules[i].lance)
+        {   
+            //creation de la voiture
+            tab[i] = voiture_creer(type, dir, colonne, ligne);
 
-                        if (!thread_vehicule_lancer(&threads_vehicules[i], i, routine_vehicule, &contexte_simulation))
-                        {
-                            tab[i].actif = 0;
-                            occupation_liberer(colonne, ligne);
-                        }
-                        break;
-                    }  
-                }  
+            //on indique que la case est maintenant occupé
+            occupation_placer(colonne, ligne, i);
 
+            //lancement du threads associé au véhicule  
+            if (!thread_vehicule_lancer(&threads_vehicules[i], i, routine_vehicule, &contexte_simulation))
+            {
+                tab[i].actif = 0;
+                occupation_liberer(colonne, ligne);
+            }
+        break;
+        }  
+    }  
+
+    //sorti de la section critique
     simulation_deverrouiller();
 }
 /*===================================================================================================================*/
-/*                                         FONCTION DE DEFINITION DES ETATS           ,                              */
+/*                                    FONCTION DE LANCEMENT INTERBLOCAGE 1                                           */
 /*===================================================================================================================*/
 
 void lancement_interblocage1(Vehicule Vehicules[])
@@ -163,6 +196,10 @@ void lancement_interblocage1(Vehicule Vehicules[])
     ajouter_voiture(Vehicules, VOITURE_06, DROITE, 0, 5);
 }
 
+/*===================================================================================================================*/
+/*                                    FONCTION DE LANCEMENT INTERBLOCAGE 2                                           */
+/*===================================================================================================================*/
+
 void lancement_interblocage2(Vehicule Vehicules[])
 {
     ajouter_voiture(Vehicules, VOITURE_03, HAUT, 5, 9);
@@ -170,6 +207,10 @@ void lancement_interblocage2(Vehicule Vehicules[])
     ajouter_voiture(Vehicules, VOITURE_11, BAS, 4, 0);
     ajouter_voiture(Vehicules, VOITURE_15, GAUCHE, 9, 4);
 }
+
+/*===================================================================================================================*/
+/*                                    FONCTION DE LANCEMENT INTERBLOCAGE 3                                           */
+/*===================================================================================================================*/
 
 void lancement_interblocage3(Vehicule Vehicules[])
 {
@@ -185,12 +226,15 @@ void lancement_interblocage3(Vehicule Vehicules[])
 
 void reinitialiser_simulation(Vehicule tab[])
 {
-
+    //arrete proprement tous les threads vehicules en cours
     arreter_tous_les_threads();
 
+    //desactive tous les vehicules du tableau
     for (int i = 0; i < MAX_VEHICULES; i++) {
         tab[i].actif = 0;
     }
+
+    //reinitialise la grille d'occupation, le semaphore et la correction
     occupation_init();
     anneau_init();
     reinitialiser_correction();
@@ -198,6 +242,7 @@ void reinitialiser_simulation(Vehicule tab[])
     //reinitialisation de dispo
     anneau_init2();
 
+    //desactive la generation aleatoire
     isLancement = 0;
 }
 
@@ -206,9 +251,11 @@ void reinitialiser_simulation(Vehicule tab[])
 /*===================================================================================================================*/
 
 void generation_voiture(Vehicule Vehicules[]){
+    //tire un nombre aleatoire pour faire apparaitre un vehicule (probabilite 16/60)
     int seed = rand() % 60;   
     switch (seed)
     {
+    //entree sud (vers le haut)
     case 0:
         ajouter_voiture(Vehicules, VOITURE_01, HAUT, 5, 9);
         break;
@@ -221,6 +268,7 @@ void generation_voiture(Vehicule Vehicules[]){
     case 3:
         ajouter_voiture(Vehicules, VOITURE_04, HAUT, 5, 9);
         break;
+    //entree ouest (vers la droite)
     case 4:
         ajouter_voiture(Vehicules, VOITURE_05, DROITE, 0, 5);
         break;
@@ -233,6 +281,7 @@ void generation_voiture(Vehicule Vehicules[]){
     case 7:
         ajouter_voiture(Vehicules, VOITURE_08, DROITE, 0, 5);
         break;
+    //entree nord (vers le bas)
     case 8:
         ajouter_voiture(Vehicules, VOITURE_09, BAS, 4, 0);
         break;
@@ -245,6 +294,7 @@ void generation_voiture(Vehicule Vehicules[]){
     case 11:
         ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
         break;
+    //entree est (vers la gauche)
     case 12:
         ajouter_voiture(Vehicules, VOITURE_13, GAUCHE, 9, 4);
         break;
@@ -288,8 +338,7 @@ int main()
     IMG_Init(IMG_INIT_PNG);
 
     //Définition des états globales
-    Etat etat_global = ARRET; 
-    definir_etat(Vehicules, etat_global);
+    Etat etat_global = ARRET;
 
     //Creation du tick de déplacement
     Uint32 dernier_tick = SDL_GetTicks();
@@ -298,13 +347,14 @@ int main()
     int interblocage_detecte = 0;
     int tick = 0;
 
-    //
+    //initialisation de la syncrhonisation
     if (!simulation_sync_init())
     {
         fprintf(stderr, "Erreur initialisation synchronisation\n");
         return EXIT_FAILURE;
     }
 
+    //transfert des adresses important au contexte partagé
     contexte_simulation.vehicules = Vehicules;
     contexte_simulation.etat_global = &etat_global;
     contexte_simulation.tick = &tick;
@@ -468,13 +518,12 @@ int main()
                      reinitialiser_correction();
                      banquier_set_actif(0);
                 } 
-                if (r == DESACTIVER_SOLUTION_1)
+                if (r == DESACTIVER_SOLUTION_1 || r == DESACTIVER_SOLUTION_2 || r == DESACTIVER_SOLUTION_3)
                 {
                     anneau_set_actif(0);
                     anneau_set_actif2(0);
                     banquier_set_actif(0);
-                } 
-
+                }
                 if (r == ACTIVER_SOLUTION_2)
                 {
                     anneau_set_actif2(1);
@@ -482,12 +531,6 @@ int main()
                     banquier_set_actif(0);
                     reinitialiser_correction();
                 } 
-                if (r == DESACTIVER_SOLUTION_2) 
-                {
-                    anneau_set_actif2(0);
-                    anneau_set_actif(0);
-                    banquier_set_actif(0);
-                }
                 if (r == ACTIVER_SOLUTION_3)
                 {
                     banquier_set_actif(1);
@@ -495,12 +538,6 @@ int main()
                     anneau_set_actif(0);
                     reinitialiser_correction();
                 } 
-                if (r == DESACTIVER_SOLUTION_3) 
-                {
-                    banquier_set_actif(0);
-                    anneau_set_actif2(0);
-                    anneau_set_actif(0);
-                }
                 if (r == DECLENCHER_CORRECTION)
                 {
                     anneau_set_actif2(0);
@@ -514,6 +551,7 @@ int main()
                
         }          
 
+        //calcul de la duree d'un tick en ms selon la vitesse choisie
         Uint32 duree = 1100 - vitesse * 100;
 
     //Fonction de déplacement de la machine
@@ -541,6 +579,7 @@ int main()
 
         dessiner_terrain(renderer);   // redessine à chaque image
 
+        //entrer dans la section critique
         simulation_verrouiller();
 
         //Fonction d'affichage des voitures
@@ -556,6 +595,7 @@ int main()
         //Fonction d'affichage du menu
         menu_afficher(renderer, vitesse, interblocage_detecte);
 
+        //sortir de la section critique
         simulation_deverrouiller();
 
         SDL_RenderPresent(renderer);  // affiche le résultat
@@ -565,11 +605,13 @@ int main()
 
     statut = EXIT_SUCCESS;  
 
-    //Vérification en cas d'échec de l'initialisation de la SDL
+    //Vérification en cas d'échec de l'initialisation de la SDL et liberation des ressources
     Quit:
+    //arret des threads et liberation des textures
     arreter_tous_les_threads();
     liberer_textures();
 
+    //destruction du renderer et de la fenetre SDL
     if(renderer != NULL){
         SDL_DestroyRenderer(renderer);
     }
@@ -577,6 +619,8 @@ int main()
     if(window != NULL){
         SDL_DestroyWindow(window);
     }
+
+    //liberation du menu, du semaphore, des outils de synchronisation et fermeture de la SDL
     menu_quitter();
     anneau_detruire();
 

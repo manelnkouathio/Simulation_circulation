@@ -3,10 +3,6 @@
     Implémentation de la solution 1 avec sémaphore pour la gestion de l'anneau d'interblocage.
 
 */
-#include <stdio.h>
-#include <stdlib.h>
-
-#include <SDL2/SDL.h>
 #include <semaphore.h>
 
 #include "solution1_semaphore.h"
@@ -67,18 +63,12 @@ void anneau_sortir(Vehicule *v, int colonne, int ligne)
 }
 
 /*===================================================================================================================*/
-/*                                         FONCTION DE SORTIE DE L'ANNEAU                                            */
+/*                                    FONCTION DE VERIFICATION D'APPARTENANCE                                        */
 /*===================================================================================================================*/
 
 int anneau_contient(int colonne, int ligne)
 {
-    if (colonne >= Case_Min && colonne < Case_Max && ligne >= Case_Min && ligne < Case_Max){
-        return 1;
-    }
-    else
-    {
-        return 0;
-    }
+    return (colonne >= Case_Min && colonne < Case_Max && ligne >= Case_Min && ligne < Case_Max);
 }
 
 /*===================================================================================================================*/
@@ -87,11 +77,13 @@ int anneau_contient(int colonne, int ligne)
 
 void anneau_init(void)
 {
+    //detruit l'ancien semaphore s'il etait deja initialise
     if (sem_pret)
     {
         sem_destroy(&sem_anneau);
     }
 
+    //initialisation du semaphore avec capacite_anneau jetons
     sem_init(&sem_anneau, 0, capacite_anneau);
     sem_pret = 1;
 }
@@ -102,23 +94,10 @@ void anneau_init(void)
 
 void anneau_detruire(void)
 {
+    //liberation du semaphore s'il est actif
     if (sem_pret)
     {
         sem_destroy(&sem_anneau);
         sem_pret = 0;
     }
-}
-
-/*===================================================================================================================*/
-/*                              FONCTION DE VERIFICATION D'ENTRE DANS LE ROND POINT                                  */
-/*===================================================================================================================*/
-
-int anneau_jetons(void)
-{
-    int val = 0;
-    if (sem_pret)
-    {
-        sem_getvalue(&sem_anneau, &val); //copie le nombre actuelle de sem_anneau dans val
-    }
-    return val;
 }

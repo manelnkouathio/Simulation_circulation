@@ -1,11 +1,8 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
-#include<SDL2/SDL.h>
-#include<math.h>
-
-#define N 10
-#define CELL_SIZE 80
+#include <SDL2/SDL.h>
+#include "voiture.h"
 
 //Fonction de dessin du terrain
 void dessiner_terrain(SDL_Renderer *renderer);

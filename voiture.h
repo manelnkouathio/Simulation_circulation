@@ -13,7 +13,7 @@
 
 /*===================================================================================================================*/
 /*                                       ENUMERATION DES DIFFERENTES VOITURES                                        */
-/*==========ù=========================================================================================================*/
+/*===================================================================================================================*/
 
 typedef enum {HAUT, DROITE, BAS, GAUCHE} Direction;
 
@@ -31,6 +31,7 @@ typedef enum {ROULE, ARRET, RECUL} Etat;
 /*                                 DEFINITION DE LA STRUCTURE D'UNE VOITURE                                          */
 /*===================================================================================================================*/
 
+//structure memorisant une position precedente dans l'historique du vehicule
 typedef struct {
     int ligne;
     int colonne;
@@ -39,20 +40,15 @@ typedef struct {
 
 typedef struct {
     int          actif;      /* 1 = présent dans la simulation */
-    int          colonne;
-    int          ligne;
-    Uint32       delai;
-    Uint32       dernier_deplacement;
+    int          colonne;    /* colonne actuelle dans la grille */
+    int          ligne;      /* ligne actuelle dans la grille */
     TypeVehicule type;       /* choisit le type du vehicule */
     Direction    direction;  /* choisit l'orientation de l'image et le sens du déplacement */
-    float        x, y;       /* position en pixels (coin haut-gauche du sprite) */
-    float        vitesse;    /* pixels par image */
     Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
-    int          jeton;
-    int          need[4];
-    Pas          histo[MAX_PAS];
-    int          nb_pas;
-    int          en_recul;
+    int          jeton;      /* 1 si le vehicule detient un jeton (solution 1) */
+    int          need[4];    /* quadrants necessaires au vehicule (solution 2) */
+    Pas          histo[MAX_PAS]; /* historique des positions pour le recul (solution 4) */
+    int          nb_pas;     /* nombre de pas enregistres dans l'historique */
 } Vehicule;
 
 
@@ -61,7 +57,7 @@ typedef struct {
 /*===================================================================================================================*/
 
 //fonction de creation(initialisation) de la voiture
-Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne, Uint32 delai);
+Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne);
 
 //fonction de déplacement de la voiture
 void deplacer_voiture(Vehicule *v);
@@ -75,6 +71,7 @@ int charger_textures(SDL_Renderer *renderer);
 //fonction d'affichage de la voiture
 void affiche_voiture(SDL_Renderer *renderer, Vehicule *v );
 
+//fonction de recul de la voiture d'un pas dans son historique
 int deplacer_voiture_recul(Vehicule *v);
 
 #endif

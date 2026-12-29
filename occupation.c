@@ -4,15 +4,13 @@
     Il permet de vérifier si une case est libre ou occupée, d'occuper une case, de libérer une case et de déplacer les véhicules.
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <SDL2/SDL.h>
 #include "occupation.h"
 #include "solution1_semaphore.h"
 #include "solution2_HoldAndWait.h"
 #include "solution3_banquier.h"
 #include "solution4_correction.h"
 
+//grille memorisant l'indice du vehicule occupant chaque case (-1 si libre)
 static int occupation[N][N];
 
 /*===================================================================================================================*/
@@ -21,6 +19,7 @@ static int occupation[N][N];
 
 void occupation_init(void)
 {
+    //marque toutes les cases de la grille comme libres (-1)
     for (int i = 0; i < N; i++)
     {
         for (int c = 0; c < N; c++)
@@ -41,15 +40,7 @@ int occupation_case_libre(int colonne, int ligne)
     {
         return 1;
     }
-    if(occupation[ligne][colonne] == -1)
-    {
-        return 1;
-    }
-
-    else
-    {
-        return 0;
-    }
+    return occupation[ligne][colonne] == -1;
 }
 
 /*===================================================================================================================*/
@@ -58,6 +49,7 @@ int occupation_case_libre(int colonne, int ligne)
 
 int occupation_vehicule(int colonne, int ligne)
 {
+    //retourne l'indice du vehicule present si les coordonnees sont dans la grille
     if (colonne >= 0 && colonne < N && ligne >= 0 && ligne < N)
     {
         return occupation[ligne][colonne];
@@ -66,11 +58,12 @@ int occupation_vehicule(int colonne, int ligne)
 }
 
 /*===================================================================================================================*/
-/*                          FONCTION DE VERIFICATION DES CASES CRITIQUES OCCUPEE                                     */
+/*                                      FONCTION D'OCCUPATION D'UNE CASE                                             */
 /*===================================================================================================================*/
 
 void occupation_placer(int colonne, int ligne, int indice)
 {
+    //enregistre l'indice du vehicule sur la case si elle appartient a la grille
     if (colonne >= 0 && colonne < N && ligne>= 0 && ligne < N)
     {
         occupation[ligne][colonne] = indice;
@@ -83,6 +76,7 @@ void occupation_placer(int colonne, int ligne, int indice)
 
 void occupation_liberer(int colonne, int ligne)
 {
+    //remet la case a l'etat libre (-1) si elle appartient a la grille
     if (colonne >= 0 && colonne < N && ligne>= 0 && ligne < N)
     {
         occupation[ligne][colonne] = -1;
@@ -97,8 +91,6 @@ int tenter_deplacement(Vehicule tab[], int i)
 {
     //initialisation du véhicules test
     Vehicule *v = &tab[i];
-
-    
 
     //initialisation de la prochaine case de la voiture
     Vehicule suivant = *v;
@@ -136,12 +128,14 @@ int tenter_deplacement(Vehicule tab[], int i)
         return 0;
     }
 
+    //solution 3 BANQUIER ADAPTER
     if (!banquier_autorise(tab, i, &suivant)) 
     {
         (*v).etat = ARRET;
         return 0;
     }
 
+    //initialisation des anciennes et nouvelles colonnes
     int anc_col = (*v).colonne;
     int anc_lig = (*v).ligne;
 
