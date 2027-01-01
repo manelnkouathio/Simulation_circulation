@@ -137,6 +137,7 @@ int tenter_deplacement(Vehicule tab[], int i)
         return 0;
     }
 
+    //solution 5 PIETONS / FEUX : la voiture a-t-elle le droit de s'engager sur le passage ?
     if (!pieton_autoriser_entree_vehicule(v, suivant.colonne, suivant.ligne))
     {
         (*v).etat = ARRET;
