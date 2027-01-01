@@ -474,6 +474,10 @@ int main()
                  
                     ajouter_voiture(Vehicules, VOITURE_12, BAS, 4, 0);
                 }
+                //touche V pour afficher ou masquer le visuel du rond-point
+                if(event.key.keysym.sym == SDLK_v){
+                    basculer_affichage_rond_point();
+                }
             }  
             
             //fonction d'appel des boutons du menu
@@ -482,6 +486,7 @@ int main()
                 if (r == -2) 
                 {
                     reinitialiser_simulation(Vehicules);
+                    tick = 0;
                     etat_global = ARRET;
                     interblocage_detecte = 0;
                 }
@@ -593,7 +598,7 @@ int main()
         interblocage_detecte = detecter_interblocage(Vehicules, MAX_VEHICULES);
 
         //Fonction d'affichage du menu
-        menu_afficher(renderer, vitesse, interblocage_detecte);
+        menu_afficher(renderer, vitesse, interblocage_detecte, tick);
 
         //sortir de la section critique
         simulation_deverrouiller();

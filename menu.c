@@ -29,37 +29,40 @@ static TTF_Font *police_bouton = NULL;
 static TTF_Font *police_solution = NULL;
 
 //creation du rectangle pour le boutton de lancement
-static SDL_Rect btn_lancement = {840, 75, 320, 45};
+static SDL_Rect btn_lancement = {820, 76, 360, 40};
 
-//creation du rectangle pour le boutton play et stop
-static SDL_Rect btn_play = {840, 130, 150, 45};
-static SDL_Rect btn_stop = {1010, 130, 150, 45};
-static SDL_Rect btn_replay = {925, 190, 150, 45};
+//creation du rectangle pour les bouttons play, stop et replay
+static SDL_Rect btn_play = {820, 124, 110, 40};
+static SDL_Rect btn_stop = {945, 124, 110, 40};
+static SDL_Rect btn_replay = {1070, 124, 110, 40};
 
 //Creation des bouttons d'ajout de vitesse et de retranchement
-static SDL_Rect btn_moins = {840, 250, 60, 45};
-static SDL_Rect zone_vitesse = {910, 250, 180, 45};
-static SDL_Rect btn_plus = {1100, 250, 60, 45};
+static SDL_Rect btn_moins = {820, 172, 50, 40};
+static SDL_Rect zone_vitesse = {880, 172, 240, 40};
+static SDL_Rect btn_plus = {1130, 172, 50, 40};
+
+//zone d'affichage du compteur de ticks
+static SDL_Rect zone_tick = {820, 220, 360, 40};
 
 //creation du boutons de l'interblocage
-static SDL_Rect btn_interblocage_1 = {820, 338, 110, 45};
-static SDL_Rect btn_interblocage_2 = {950, 338, 110, 45};
-static SDL_Rect btn_interblocage_3 = {1080, 338, 110, 45};
+static SDL_Rect btn_interblocage_1 = {820, 310, 110, 40};
+static SDL_Rect btn_interblocage_2 = {945, 310, 110, 40};
+static SDL_Rect btn_interblocage_3 = {1070, 310, 110, 40};
 
 //Creation des boutons de la solution 1
-static SDL_Rect btn_activerSol_1 = {840, 432, 150, 45};
-static SDL_Rect btn_desactiverSol_1 = {1020, 432, 160, 45};
+static SDL_Rect btn_activerSol_1 = {820, 400, 170, 40};
+static SDL_Rect btn_desactiverSol_1 = {1010, 400, 170, 40};
 
 //Creation des boutons de la solution 2
-static SDL_Rect btn_activerSol_2 = {840, 527, 150, 45};
-static SDL_Rect btn_desactiverSol_2 = {1020, 527, 160, 45};
+static SDL_Rect btn_activerSol_2 = {820, 490, 170, 40};
+static SDL_Rect btn_desactiverSol_2 = {1010, 490, 170, 40};
 
 //Creation des boutons de la solution 3
-static SDL_Rect btn_activerSol_3 = {840, 622, 150, 45};
-static SDL_Rect btn_desactiverSol_3 = {1020, 622, 160, 45};
+static SDL_Rect btn_activerSol_3 = {820, 580, 170, 40};
+static SDL_Rect btn_desactiverSol_3 = {1010, 580, 170, 40};
 
 //Creation des boutons de la solution 4
-static SDL_Rect btn_correction_4 = {840, 717, 320, 45};
+static SDL_Rect btn_correction_4 = {820, 670, 360, 40};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -110,7 +113,7 @@ static void dessiner_bouton(SDL_Renderer *renderer, SDL_Rect *r, const char *txt
     SDL_Point souris;
     Uint32 etat_souris = SDL_GetMouseState(&souris.x, &souris.y);
 
-    if (SDL_PointInRect(&souris, r) && r != &zone_vitesse)
+    if (SDL_PointInRect(&souris, r) && r != &zone_vitesse && r != &zone_tick)
     {
         if (etat_souris & SDL_BUTTON(SDL_BUTTON_LEFT))
         {
@@ -202,7 +205,7 @@ void detection_interblocage(int interblocage_detecte)
 /*===================================================================================================================*/
 
 
-void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte)
+void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte, int tick)
 {
 
     //panneau de configuration
@@ -239,32 +242,32 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
-    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 10, (*surf).w, (*surf).h };
+    SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 12, (*surf).w, (*surf).h };
     SDL_RenderCopy(renderer, tex, NULL, &dest);
 
     //Creation de la texture d'affichage de la statégie 1
     SDL_Texture *tex3 = SDL_CreateTextureFromSurface(renderer, surf3);
-    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 400, (*surf3).w, (*surf3).h };
+    SDL_Rect dest3 = { MENU_X + (MENU_L - (*surf3).w) / 2, 366, (*surf3).w, (*surf3).h };
     SDL_RenderCopy(renderer, tex3, NULL, &dest3);
 
     //Creation de la texture d'affichage de la statégie 2
     SDL_Texture *tex4 = SDL_CreateTextureFromSurface(renderer, surf4);
-    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 495, (*surf4).w, (*surf4).h };
+    SDL_Rect dest4 = { MENU_X + (MENU_L - (*surf4).w) / 2, 456, (*surf4).w, (*surf4).h };
     SDL_RenderCopy(renderer, tex4, NULL, &dest4);
 
     //Creation de la texture d'affichage de la statégie 3
     SDL_Texture *tex8 = SDL_CreateTextureFromSurface(renderer, surf8);
-    SDL_Rect dest8 = { MENU_X + (MENU_L - (*surf8).w) / 2, 590, (*surf8).w, (*surf8).h };
+    SDL_Rect dest8 = { MENU_X + (MENU_L - (*surf8).w) / 2, 546, (*surf8).w, (*surf8).h };
     SDL_RenderCopy(renderer, tex8, NULL, &dest8);
 
     //Creation de la texture d'affichage de la statégie 4
     SDL_Texture *tex7 = SDL_CreateTextureFromSurface(renderer, surf7);
-    SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 685, (*surf7).w, (*surf7).h };
+    SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 636, (*surf7).w, (*surf7).h };
     SDL_RenderCopy(renderer, tex7, NULL, &dest7);
 
     //Creation de la texture d'affichage pour l'interblocage
     SDL_Texture *tex2 = SDL_CreateTextureFromSurface(renderer, surf2);
-    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 305, (*surf2).w, (*surf2).h };
+    SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 274, (*surf2).w, (*surf2).h };
     SDL_RenderCopy(renderer, tex2, NULL, &dest2);
 
     //LIberation des textures
@@ -298,6 +301,11 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     dessiner_bouton(renderer, &btn_moins, "-", bleu);
     dessiner_bouton(renderer, &zone_vitesse, texte, gris);
     dessiner_bouton(renderer, &btn_plus, "+", bleu);
+
+    //creation du compteur de ticks
+    char texte_tick[32];
+    snprintf(texte_tick, sizeof(texte_tick), "TICKS : %05d", tick);
+    dessiner_bouton(renderer, &zone_tick, texte_tick, gris);
 
     //creation du boutton d'interblocage
     dessiner_bouton(renderer, &btn_interblocage_1, "INTER 1", vert);
