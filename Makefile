@@ -17,7 +17,8 @@ SRCS = main.c \
        solution1_semaphore.c \
        solution2_HoldAndWait.c \
        solution3_banquier.c \
-       solution4_correction.c
+       solution4_correction.c \
+       pieton.c
 
 # Fichiers objets generes a partir des sources
 OBJS = $(SRCS:.c=.o)

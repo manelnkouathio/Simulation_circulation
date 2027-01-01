@@ -14,6 +14,7 @@
 #include "solution2_HoldAndWait.h"
 #include "solution3_banquier.h"
 #include "solution4_correction.h"
+#include "pieton.h"
 
 //variable d'affichage de l'interblocage
 static char interblocage[32];
@@ -63,6 +64,9 @@ static SDL_Rect btn_desactiverSol_3 = {1010, 580, 170, 40};
 
 //Creation des boutons de la solution 4
 static SDL_Rect btn_correction_4 = {820, 670, 360, 40};
+
+// Bouton unique pour activer/désactiver piétons + feux + lecteur-rédacteur
+static SDL_Rect btn_toggle_pietons = {820, 744, 360, 40};
 
 /*===================================================================================================================*/
 /*                                   INITIALISATION DE LA POLICE D'ECRITURE                                          */
@@ -182,6 +186,7 @@ int menu_clic(int x, int y)
     if (SDL_PointInRect(&p, &btn_activerSol_3)) return ACTIVER_SOLUTION_3;
     if (SDL_PointInRect(&p, &btn_desactiverSol_3)) return DESACTIVER_SOLUTION_3;
     if (SDL_PointInRect(&p, &btn_correction_4)) return DECLENCHER_CORRECTION;
+    if (SDL_PointInRect(&p, &btn_toggle_pietons)) return TOGGLE_PIETONS;
     return -1;
 }
 
@@ -240,6 +245,10 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_Surface *surf7 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 4 : CORRECTION", blanc);
     if (surf7 == NULL) return;
 
+    //affichage du titre de la partie piétons / feux
+    SDL_Surface *surf9 = TTF_RenderUTF8_Blended(police_solution, "SOLUTION 5 : PIETONS / FEUX", blanc);
+    if (surf9 == NULL) return;
+
     //Creation de la texture d'affichage pour le titre
     SDL_Texture *tex = SDL_CreateTextureFromSurface(renderer, surf);
     SDL_Rect dest = { MENU_X + (MENU_L - (*surf).w) / 2, 12, (*surf).w, (*surf).h };
@@ -265,6 +274,11 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_Rect dest7 = { MENU_X + (MENU_L - (*surf7).w) / 2, 636, (*surf7).w, (*surf7).h };
     SDL_RenderCopy(renderer, tex7, NULL, &dest7);
 
+    //Creation de la texture d'affichage du titre piétons / feux
+    SDL_Texture *tex9 = SDL_CreateTextureFromSurface(renderer, surf9);
+    SDL_Rect dest9 = { MENU_X + (MENU_L - (*surf9).w) / 2, 712, (*surf9).w, (*surf9).h };
+    SDL_RenderCopy(renderer, tex9, NULL, &dest9);
+
     //Creation de la texture d'affichage pour l'interblocage
     SDL_Texture *tex2 = SDL_CreateTextureFromSurface(renderer, surf2);
     SDL_Rect dest2 = { MENU_X + (MENU_L - (*surf2).w) / 2, 274, (*surf2).w, (*surf2).h };
@@ -283,6 +297,8 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
     SDL_FreeSurface(surf8);
     SDL_DestroyTexture(tex7);
     SDL_FreeSurface(surf7);
+    SDL_DestroyTexture(tex9);
+    SDL_FreeSurface(surf9);
 
     //Creation des bouttons play et stop
     SDL_Color vert = {39, 174, 96, 255};
@@ -326,6 +342,12 @@ void menu_afficher(SDL_Renderer *renderer, int vitesse, int interblocage_detecte
 
     //creation du boutton d'activation et de désactivation de la solution 4
     dessiner_bouton(renderer, &btn_correction_4, "CORRIGER", rouge);
+
+    //bouton unique : active ou désactive piétons + feux + verrou
+    if (pietons_est_actif())
+        dessiner_bouton(renderer, &btn_toggle_pietons, "DESACTIVER PIETONS", rouge);
+    else
+        dessiner_bouton(renderer, &btn_toggle_pietons, "ACTIVER PIETONS", vert);
 
     //affichage des messages de prevention
     char prevention[32];

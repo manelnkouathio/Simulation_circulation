@@ -23,6 +23,7 @@
 #include "solution3_banquier.h"
 #include "detection_interblocage.h"
 #include "solution4_correction.h"
+#include "pieton.h"
 
 //Variable de test sur la fonction lancement :
 static int isLancement = 0;
@@ -232,7 +233,11 @@ void reinitialiser_simulation(Vehicule tab[])
     //desactive tous les vehicules du tableau
     for (int i = 0; i < MAX_VEHICULES; i++) {
         tab[i].actif = 0;
+        tab[i].passage_reserve = -1;
     }
+
+    //reinitialise les pietons, les feux et le verrou
+    pietons_reinitialiser();
 
     //reinitialise la grille d'occupation, le semaphore et la correction
     occupation_init();
@@ -379,6 +384,9 @@ int main()
     anneau_set_actif(0);
     anneau_set_actif2(0);
 
+    //initialisation des pietons, des feux et du verrou
+    pietons_reinitialiser();
+
     //Création de la fenêtre principale
     window = SDL_CreateWindow("Simulateur", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1200, 800, SDL_WINDOW_SHOWN);
     if(NULL == window){
@@ -395,6 +403,10 @@ int main()
     
     //Chargement des textures de la voitures
     if(!charger_textures(renderer)){
+    goto Quit;}
+
+    //Chargement de l'image du piéton
+    if(!charger_texture_pieton(renderer)){
     goto Quit;}
 
     //Initialisation du menu
@@ -551,6 +563,23 @@ int main()
                     demander_correction();
                 }
 
+                //bouton unique : active tout (pietons + feux + verrou) ou desactive tout
+                if (r == TOGGLE_PIETONS)
+                {
+                    if (pietons_est_actif())
+                    {
+                        pietons_desactiver();
+                        for (int i = 0; i < MAX_VEHICULES; i++)
+                        {
+                            Vehicules[i].passage_reserve = -1;
+                        }
+                    }
+                    else
+                    {
+                        pietons_activer();
+                    }
+                }
+
                 simulation_deverrouiller();
             }
                
@@ -567,6 +596,20 @@ int main()
             simulation_verrouiller();
             appliquer_correction_si_demandee(Vehicules, MAX_VEHICULES);
             (*contexte_simulation.tick)++;
+
+            //mise a jour des feux et des pietons si l'ensemble est active
+            if (pietons_est_actif())
+            {
+                pietons_maj_feux(*contexte_simulation.tick);
+
+                if (rand() % 4 == 0)
+                {
+                    pietons_ajouter_aleatoire();
+                }
+
+                pietons_avancer();
+            }
+
             simulation_reveiller();
             simulation_deverrouiller();
 
@@ -587,12 +630,18 @@ int main()
         //entrer dans la section critique
         simulation_verrouiller();
 
+        //Fonction d'affichage des feux de signalisation
+        afficher_feux(renderer);
+
         //Fonction d'affichage des voitures
         for (int i = 0; i < MAX_VEHICULES; i++) {
         if (Vehicules[i].actif) {
             affiche_voiture(renderer, &Vehicules[i]);
             }
         }
+
+        //Fonction d'affichage des piétons
+        afficher_pietons(renderer);
 
         //Apell de détection de l'interblocage
         interblocage_detecte = detecter_interblocage(Vehicules, MAX_VEHICULES);
@@ -614,6 +663,8 @@ int main()
     Quit:
     //arret des threads et liberation des textures
     arreter_tous_les_threads();
+    pietons_reinitialiser();
+    liberer_texture_pieton();
     liberer_textures();
 
     //destruction du renderer et de la fenetre SDL

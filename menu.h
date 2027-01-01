@@ -14,7 +14,9 @@
 #define ACTIVER_SOLUTION_3 19
 #define DESACTIVER_SOLUTION_3 20
 #define DECLENCHER_CORRECTION 21
+#define TOGGLE_PIETONS 22
 #define LANCEMENT_ALEATOIRE 10
+#define PIETONS 22
 
 
 //FOnction d'initialisation du menu

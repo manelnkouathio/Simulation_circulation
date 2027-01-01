@@ -9,6 +9,7 @@
 #include "solution2_HoldAndWait.h"
 #include "solution3_banquier.h"
 #include "solution4_correction.h"
+#include "pieton.h"
 
 //grille memorisant l'indice du vehicule occupant chaque case (-1 si libre)
 static int occupation[N][N];
@@ -106,6 +107,7 @@ int tenter_deplacement(Vehicule tab[], int i)
     if (!suivant.actif) {
         occupation_liberer((*v).colonne, (*v).ligne);
         anneau_sortir(v, suivant.colonne, suivant.ligne);
+        pieton_liberer_reservation_vehicule(v);
         (*v).actif = 0;
         return 1;
     }
@@ -135,6 +137,12 @@ int tenter_deplacement(Vehicule tab[], int i)
         return 0;
     }
 
+    if (!pieton_autoriser_entree_vehicule(v, suivant.colonne, suivant.ligne))
+    {
+        (*v).etat = ARRET;
+        return 0;
+    }
+
     //initialisation des anciennes et nouvelles colonnes
     int anc_col = (*v).colonne;
     int anc_lig = (*v).ligne;
@@ -143,6 +151,7 @@ int tenter_deplacement(Vehicule tab[], int i)
     occupation_liberer((*v).colonne, (*v).ligne);
     deplacer_voiture(v);
     occupation_placer((*v).colonne, (*v).ligne, i);
+    pieton_maj_reservation_vehicule(v);
     anneau_sortir(v, (*v).colonne, (*v).ligne);
     anneau_liberer_case2(v, anc_col, anc_lig);
     (*v).etat = ROULE;

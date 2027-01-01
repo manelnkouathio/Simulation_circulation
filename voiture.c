@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include "pieton.h"
 #include "voiture.h"
 
 /*===================================================================================================================*/
@@ -87,6 +88,7 @@ Vehicule voiture_creer(TypeVehicule type, Direction dir, int colonne, int ligne)
     v.colonne = colonne;
     v.ligne = ligne;
     v.etat = ROULE;
+    v.passage_reserve = -1;
     v.jeton = 0;
     v.nb_pas = 0;
  
@@ -405,11 +407,20 @@ int deplacer_voiture_recul(Vehicule *v)
         return 0;
     }
 
+    Pas cible = (*v).histo[(*v).nb_pas - 1];
+    if (!pieton_autoriser_entree_vehicule(v, cible.colonne, cible.ligne))
+    {
+        return 0;
+    }
+
     //restaure la derniere position et direction enregistrees dans l'historique
     (*v).nb_pas--;
     (*v).ligne = (*v).histo[(*v).nb_pas].ligne;
     (*v).colonne = (*v).histo[(*v).nb_pas].colonne;
     (*v).direction = (*v).histo[(*v).nb_pas].direction;
+
+    pieton_maj_reservation_vehicule(v);
+
     return 1;
 }
 /*===================================================================================================================*/

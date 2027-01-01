@@ -45,6 +45,7 @@ typedef struct {
     TypeVehicule type;       /* choisit le type du vehicule */
     Direction    direction;  /* choisit l'orientation de l'image et le sens du déplacement */
     Etat         etat;       /* roule ou arrêté (feu, piéton, etc.) */
+    int          passage_reserve;
     int          jeton;      /* 1 si le vehicule detient un jeton (solution 1) */
     int          need[4];    /* quadrants necessaires au vehicule (solution 2) */
     Pas          histo[MAX_PAS]; /* historique des positions pour le recul (solution 4) */
